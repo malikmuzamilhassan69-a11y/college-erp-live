@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punjab College ERP — Multi-Campus Management Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
+    .nav-item.active { background: linear-gradient(90deg, #047857 0%, #065f46 100%); color: #ffffff; box-shadow: 0 8px 20px -4px rgba(4, 120, 87, 0.45); }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printable-3part-challan, #printable-3part-challan * { visibility: visible !important; }
+      #printable-3part-challan {
+        position: fixed; inset: 0; width: 100%; background: #ffffff; padding: 10px; z-index: 9999;
+        display: flex !important; flex-direction: row !important; gap: 8px !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased relative">
+
+  <!-- DYNAMIC BACKGROUND WATERMARK -->
+  <div id="global-watermark" class="fixed inset-0 pointer-events-none z-10 flex flex-col items-center justify-center overflow-hidden select-none opacity-[0.04]">
+    <img id="wm-logo-img" src="https://cdn-icons-png.flaticon.com/512/2997/2997295.png" alt="" class="w-72 h-72 object-contain mb-3" />
+    <p id="wm-college-name" class="text-3xl md:text-5xl font-extrabold uppercase tracking-widest text-slate-900 text-center px-6 -rotate-12">Punjab College of Sciences</p>
+  </div>
+
+  <div id="toast-container" class="fixed top-5 right-5 z-[10000] space-y-2 max-w-sm"></div>
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="login-view" class="relative z-20 min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 p-4">
+    <div class="w-full max-w-5xl grid md:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-br from-emerald-700 via-teal-800 to-emerald-950 text-white p-8 md:p-10 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-3 bg-white/15 px-4 py-2 rounded-2xl mb-6">
+            <img id="login-logo-img" src="https://cdn-icons-png.flaticon.com/512/2997/2997295.png" alt="Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5" />
+            <span id="login-college-name" class="font-bold tracking-wide text-sm uppercase">Punjab College of Sciences</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-extrabold leading-tight mb-2">College ERP &amp; Campus Suite</h1>
+          <p id="login-campus-subtitle" class="text-emerald-200 text-xs font-semibold mb-4"><i class="fa-solid fa-location-dot mr-1"></i>Main Campus • Gulgasht Colony, Multan</p>
+          <p class="text-emerald-100 text-sm leading-relaxed mb-6">
+            Enterprise Role-Based Security Suite: Owner &amp; Admin Full Control, Fee Collector Portal, Clerk Exams &amp; Faculty Scheduler, One-Time Locked Teacher Attendance, Read-Only Student Portal, and Universal AI Assistant.
+          </p>
+        </div>
+        <div id="login-session-text" class="mt-8 pt-6 border-t border-white/20 text-xs text-emerald-200">
+          Academic Session 2025-2026 • Role-Based Enterprise Portal
+        </div>
+      </div>
+
+      <div class="p-8 md:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900">Sign In to Portal</h2>
+          <p class="text-slate-500 text-sm mt-1">Enter your credentials to access your role portal</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Username / Roll No / Emp Code</label>
+            <input id="login-username" type="text" required placeholder="admin, office, collector, clerk, TCH-01, MED-24-01"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required placeholder="Enter password"
+                     class="w-full px-4 py-2.5 pr-11 rounded-xl border border-slate-200 focus:border-emerald-600 outline-none text-sm" />
+              <button type="button" onclick="toggleLoginPassword()" title="Show / Hide Password"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 p-1">
+                <i id="login-pass-eye" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-700/30 transition">
+            <i class="fa-solid fa-right-to-bracket mr-2"></i>Sign In To Dashboard
+          </button>
+        </form>
+
+        <div class="mt-7 pt-5 border-t border-slate-100">
+          <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">Role Quick-Fill Logins:</p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" onclick="fillDemo('admin','admin123')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold">Owner</button>
+            <button type="button" onclick="fillDemo('office','office123')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold">Admin / Office</button>
+            <button type="button" onclick="fillDemo('principal','prin123')" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 font-bold">Principal</button>
+            <button type="button" onclick="fillDemo('collector','fee123')" class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-800 font-bold">Fee Collector</button>
+            <button type="button" onclick="fillDemo('clerk','clerk123')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">Clerk</button>
+            <button type="button" onclick="fillDemo('TCH-01','teacher123')" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold">Teacher</button>
+            <button type="button" onclick="fillDemo('MED-24-01','student123')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold">Student</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden relative z-20 min-h-screen flex">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform -translate-x-full lg:translate-x-0 no-print">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="sidebar-logo-img" src="https://cdn-icons-png.flaticon.com/512/2997/2997295.png" alt="Logo" class="w-11 h-11 object-contain bg-white rounded-xl p-1 border border-white/20 shadow-md" />
+          <div class="min-w-0">
+            <h1 id="sidebar-college-name" class="text-white font-bold text-sm leading-tight truncate">Punjab College</h1>
+            <p id="sidebar-campus-name" class="text-[10px] text-emerald-400 truncate">Main Campus • Multan</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3.5 space-y-1.5 scrollbar-thin text-xs font-bold">
+        <button data-page="dashboard" data-roles="super_admin,principal,office,teacher,fee_collector" onclick="navigate('dashboard')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Dashboard</span>
+        </button>
+        <button data-page="student-portal" data-roles="student" onclick="navigate('student-portal')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-id-card w-5 text-center"></i><span>My Full Record &amp; Search</span>
+        </button>
+        <button data-page="admissions" data-roles="super_admin,principal,office" onclick="navigate('admissions')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-user-plus w-5 text-center"></i><span>Admissions (Add Student)</span>
+        </button>
+        <button data-page="fees" data-roles="super_admin,principal,office,fee_collector,student" onclick="navigate('fees')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-receipt w-5 text-center"></i><span>Fees &amp; 3-Part Challan</span>
+        </button>
+        <button data-page="teachers" data-roles="super_admin,principal,office,clerk,teacher,student" onclick="navigate('teachers')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-chalkboard-user w-5 text-center"></i><span>Faculty &amp; Lectures</span>
+        </button>
+        <button data-page="students" data-roles="super_admin,principal,office,teacher" onclick="navigate('students')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-users w-5 text-center"></i><span>Students Directory</span>
+        </button>
+        <button data-page="attendance" data-roles="super_admin,principal,office,teacher" onclick="navigate('attendance')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-clipboard-user w-5 text-center"></i><span>Class Attendance</span>
+        </button>
+        <button data-page="results" data-roles="super_admin,principal,office,clerk,teacher,student" onclick="navigate('results')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-award w-5 text-center"></i><span>Exam Marks &amp; Results</span>
+        </button>
+        <button data-page="tests" data-roles="super_admin,principal,office,clerk,teacher,student" onclick="navigate('tests')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-file-pen w-5 text-center"></i><span>Test Schedules</span>
+        </button>
+        <button data-page="events" data-roles="super_admin,principal,office,clerk,teacher,student" onclick="navigate('events')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-calendar-days w-5 text-center"></i><span>Upcoming Events</span>
+        </button>
+        <button data-page="settings" data-roles="super_admin,principal,office" onclick="navigate('settings')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 transition">
+          <i class="fa-solid fa-shield-halved w-5 text-center"></i><span>Settings &amp; Security</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-sm" id="user-avatar">A</div>
+          <div class="min-w-0 flex-1">
+            <p id="user-fullname" class="text-white text-xs font-bold truncate">User</p>
+            <p id="user-role-badge" class="text-[11px] text-emerald-400 font-semibold uppercase">Role</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">
+          <i class="fa-solid fa-power-off mr-1.5"></i>Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-6 py-3.5 flex items-center justify-between no-print">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-slate-100 text-slate-700"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <h2 id="page-title" class="text-lg md:text-xl font-extrabold text-slate-900">Executive Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500">Live campus overview</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="toggleChat()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow cursor-pointer">
+            <i class="fa-solid fa-robot"></i>
+            <span>AI Chatbot</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+            <i class="fa-solid fa-location-dot"></i>
+            <span id="header-campus-text">Main Campus • Gulgasht Colony, Multan</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-6 md:p-8 space-y-6 overflow-y-auto">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="page-dashboard" class="erp-page hidden space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img id="dash-logo-img" src="https://cdn-icons-png.flaticon.com/512/2997/2997295.png" alt="Logo" class="w-16 h-16 object-contain bg-white rounded-2xl p-1 shadow-md" />
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-1">
+                  <i class="fa-solid fa-sparkles"></i> <span id="dash-session-badge">Academic Session 2025-2026</span>
+                </span>
+                <h3 id="dash-college-title" class="text-2xl md:text-3xl font-extrabold">Punjab College of Sciences</h3>
+                <p id="dash-campus-title" class="text-emerald-200 text-xs md:text-sm mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>Main Campus • Gulgasht Colony, Multan</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 bg-white/15 backdrop-blur px-6 py-4 rounded-2xl border border-white/25">
+              <div class="w-12 h-12 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl shadow"><i class="fa-solid fa-user-graduate"></i></div>
+              <div>
+                <p class="text-xs text-emerald-100 uppercase font-bold tracking-wider">Total Active Students</p>
+                <p id="kpi-active-students" class="text-3xl font-extrabold">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div id="dash-att-kpi-card" class="rounded-2xl p-5 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-emerald-100">Attendance Rate</span>
+                <i class="fa-solid fa-clipboard-check text-xl"></i>
+              </div>
+              <p id="kpi-attendance" class="text-3xl font-extrabold">0%</p>
+              <div class="w-full bg-white/25 h-2 rounded-full mt-3 overflow-hidden">
+                <div id="kpi-attendance-bar" class="bg-white h-2 rounded-full" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-blue-100">Total Fees Collected</span>
+                <i class="fa-solid fa-coins text-xl"></i>
+              </div>
+              <p id="kpi-collected" class="text-2xl font-black mt-1">PKR 0</p>
+              <p id="kpi-receivable" class="text-xs text-blue-200 mt-2 font-medium">Out of PKR 0</p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-amber-100">Pending Balance</span>
+                <i class="fa-solid fa-scale-balanced text-xl"></i>
+              </div>
+              <p id="kpi-balance" class="text-2xl font-black mt-1">PKR 0</p>
+              <p class="text-xs text-amber-100 mt-2 font-medium">Recoverable balance</p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-gradient-to-br from-rose-600 to-red-700 text-white shadow-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-rose-100">Fee Defaulters</span>
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+              </div>
+              <p id="kpi-defaulters" class="text-3xl font-extrabold mt-1">0 Students</p>
+              <p id="kpi-paid-count" class="text-xs text-rose-200 font-semibold mt-2">Fully Paid: 0</p>
+            </div>
+          </div>
+
+          <div id="dash-charts-row" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white rounded-2xl p-5 border shadow-sm lg:col-span-2">
+              <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-column text-emerald-600"></i>Class Attendance &amp; Active Strength</h4>
+              <div class="h-64"><canvas id="attChart"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border shadow-sm">
+              <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-teal-600"></i>Fee Collection Ratio</h4>
+              <div class="h-64"><canvas id="feeChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Enrolled Students Snapshot WITH PICTURES -->
+          <div id="dash-students-gallery-card" class="bg-white rounded-2xl p-5 border shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-id-badge text-emerald-600"></i>Enrolled Students Snapshot (With Pictures)</h4>
+              <button id="dash-goto-students-btn" onclick="navigate('students')" class="px-3 py-1 rounded-lg bg-emerald-50 text-xs font-bold text-emerald-800">All Students &rarr;</button>
+            </div>
+            <div id="dash-students-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Overdue Fee Defaulters WITH PICTURES & WHATSAPP -->
+          <div id="dash-defaulters-card" class="bg-white rounded-2xl p-5 border shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-rose-600"></i>Overdue Fee Defaulters (With Pictures &amp; Auto WhatsApp)</h4>
+              <button id="dash-goto-fees-btn" onclick="navigate('fees')" class="px-3 py-1 rounded-lg bg-emerald-50 text-xs font-bold text-emerald-800">Go to Fees &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase text-slate-400 border-b">
+                  <tr><th class="py-2">Photo &amp; Student</th><th>Roll No</th><th>Class</th><th>Paid</th><th>Remaining Balance</th><th class="text-right">Father WhatsApp</th></tr>
+                </thead>
+                <tbody id="dash-defaulters-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- WEEKLY TEST SCHEDULES (MIN 1 WEEK+) & ALL CAMPUS EVENTS -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-file-pen text-amber-600"></i>Test Schedules (Next 7+ Days)
+                </h4>
+                <button onclick="navigate('tests')" class="px-3 py-1 rounded-lg bg-amber-50 text-xs font-bold text-amber-800">All Tests &rarr;</button>
+              </div>
+              <div id="dash-weekly-tests" class="space-y-2.5 max-h-80 overflow-y-auto scrollbar-thin"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-calendar-days text-emerald-600"></i>All Campus Events
+                </h4>
+                <button onclick="navigate('events')" class="px-3 py-1 rounded-lg bg-emerald-50 text-xs font-bold text-emerald-800">Manage Events &rarr;</button>
+              </div>
+              <div id="dash-all-events" class="space-y-2.5 max-h-80 overflow-y-auto scrollbar-thin"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 1B. STUDENT PORTAL (READ-ONLY COMPLETE RECORD) ==================== -->
+        <section id="page-student-portal" class="erp-page hidden space-y-6">
+          <div id="sp-profile-banner" class="rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4"></div>
+
+          <div class="bg-white rounded-2xl p-4 border shadow-sm flex flex-wrap items-center gap-3">
+            <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+            <input id="sp-search-input" oninput="filterStudentPortalView()" placeholder="Search your Fee Challans, Results, Subjects, Tests, or Events..." class="flex-1 outline-none text-sm" />
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold"><i class="fa-solid fa-lock mr-1"></i>View-Only Portal</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="sp-kpis"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-slate-900"><i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>My Fee Records &amp; Challans</h4>
+                <button onclick="navigate('fees')" class="text-xs font-bold text-emerald-700">Open Full Fees &rarr;</button>
+              </div>
+              <div id="sp-fees-list" class="space-y-2 text-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-slate-900"><i class="fa-solid fa-award text-amber-500 mr-2"></i>My Exam Results</h4>
+                <button onclick="navigate('results')" class="text-xs font-bold text-emerald-700">Full Marksheets &rarr;</button>
+              </div>
+              <div id="sp-results-list" class="space-y-2 text-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+              <h4 class="font-extrabold text-slate-900"><i class="fa-solid fa-clipboard-user text-teal-600 mr-2"></i>My Recent Attendance</h4>
+              <div id="sp-att-list" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+              <h4 class="font-extrabold text-slate-900"><i class="fa-solid fa-file-pen text-indigo-600 mr-2"></i>Upcoming Tests &amp; Events</h4>
+              <div id="sp-tests-events" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. ADMISSIONS ==================== -->
+        <section id="page-admissions" class="erp-page hidden">
+          <div class="bg-white rounded-2xl p-6 border shadow-sm max-w-4xl space-y-6">
+            <div class="border-b pb-4 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="text-lg font-black text-slate-900">Student Admission &amp; Enrollment</h3>
+                <p class="text-xs text-slate-500">Upload Student Photo (File or URL), Assign Portal Username &amp; Password, &amp; Generate Fee Voucher</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold">Portal Login Auto-Assigned</span>
+            </div>
+
+            <form id="admission-form" class="space-y-4 text-sm">
+              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-20 h-20 rounded-full border-2 border-emerald-600 bg-white overflow-hidden shrink-0 flex items-center justify-center shadow">
+                  <img id="adm-photo-preview" src="" alt="Photo" class="hidden w-full h-full object-cover" />
+                  <i id="adm-photo-fallback" class="fa-solid fa-user-graduate text-3xl text-emerald-300"></i>
+                </div>
+                <div class="flex-1 w-full space-y-2">
+                  <label class="block text-xs font-extrabold text-emerald-950 uppercase">Student Picture (File Upload or Valid Image URL)</label>
+                  <div class="flex flex-wrap gap-2 items-center">
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                      <i class="fa-solid fa-upload mr-1"></i>Upload Photo
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'adm-photo-preview', 'adm-photo-fallback', 'adm-photo-url')" />
+                    </label>
+                    <input id="adm-photo-url" oninput="previewDirectUrl(this.value, 'adm-photo-preview', 'adm-photo-fallback')" placeholder="Or paste photo URL (https://...)" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border bg-white text-xs" />
+                    <button type="button" onclick="clearPhoto('adm-photo-preview','adm-photo-fallback','adm-photo-url')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">
+                      <i class="fa-solid fa-trash mr-1"></i>Remove Photo
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Roll Number *</label>
+                  <input id="adm-roll" required oninput="syncPortalUsername()" placeholder="MED-26-99" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Student Full Name *</label>
+                  <input id="adm-name" required placeholder="Full Name" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Father's Name *</label>
+                  <input id="adm-father" required placeholder="Father Name" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Class / Program *</label>
+                  <input id="adm-class" required placeholder="11th FSc Pre-Medical" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Section</label>
+                  <input id="adm-section" value="A" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Student Phone *</label>
+                  <input id="adm-phone" required placeholder="0300-1234567" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Father WhatsApp *</label>
+                  <input id="adm-whatsapp" required placeholder="923001234567" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Student WhatsApp (Optional)</label>
+                  <input id="adm-student-whatsapp" placeholder="923001234567" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Email (Optional)</label>
+                  <input id="adm-email" type="email" placeholder="student@college.edu" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Admission Date</label>
+                  <input id="adm-date" type="date" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div class="p-3 bg-purple-50 rounded-xl border border-purple-200">
+                  <label class="block text-xs font-bold text-purple-900 mb-1">Portal Username *</label>
+                  <input id="adm-portal-user" required placeholder="Auto from Roll No" class="w-full px-3 py-1.5 rounded-lg border bg-white text-xs font-bold" />
+                </div>
+                <div class="p-3 bg-purple-50 rounded-xl border border-purple-200">
+                  <label class="block text-xs font-bold text-purple-900 mb-1">Portal Password *</label>
+                  <div class="flex gap-1">
+                    <input id="adm-portal-pass" required value="student123" class="flex-1 px-3 py-1.5 rounded-lg border bg-white text-xs font-bold" />
+                    <button type="button" onclick="genRandomPass('adm-portal-pass')" class="px-2 py-1 rounded-lg bg-purple-700 text-white text-[10px] font-bold" title="Generate Password">Gen</button>
+                  </div>
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Residential Address</label>
+                  <input id="adm-address" placeholder="Address..." class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Total Course Package Fee *</label>
+                  <input id="adm-tuition" type="number" value="80000" oninput="recalcAdmissionTotals()" class="w-full px-3.5 py-2 rounded-xl border font-bold text-emerald-800" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Other Charges Label</label>
+                  <input id="adm-other-label" value="Lab & Registration" class="w-full px-3.5 py-2 rounded-xl border" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Other Charges (Rs.)</label>
+                  <input id="adm-other-amt" type="number" value="2500" oninput="recalcAdmissionTotals()" class="w-full px-3.5 py-2 rounded-xl border font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-emerald-700 mb-1">Pay Fee Now (Rs.)</label>
+                  <input id="adm-paid" type="number" value="0" oninput="recalcAdmissionTotals()" class="w-full px-3.5 py-2 rounded-xl border-2 border-emerald-500 font-extrabold text-emerald-800" />
+                </div>
+                <div class="md:col-span-4">
+                  <span id="adm-live-summary" class="font-bold text-xs text-slate-600">Total Course Package: PKR 82,500</span>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold shadow-lg">
+                  <i class="fa-solid fa-check-circle mr-2"></i>Enroll Student &amp; Assign Portal Login
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 3. FEES & 3-PART CHALLAN ==================== -->
+        <section id="page-fees" class="erp-page hidden space-y-6">
+          <div class="bg-white rounded-2xl p-4 border shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-[240px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+              <input id="fee-search-input" oninput="loadFees()" placeholder="Search Student by Roll No or Name..."
+                     class="w-full pl-10 pr-4 py-2.5 rounded-xl border focus:border-emerald-600 outline-none text-sm" />
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+              <button onclick="setFeeStatusFilter('')" class="px-3 py-2 rounded-xl bg-slate-100">All</button>
+              <button onclick="setFeeStatusFilter('unpaid')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">Unpaid</button>
+              <button onclick="setFeeStatusFilter('partial')" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200">Partial</button>
+              <button onclick="setFeeStatusFilter('paid')" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</button>
+              <button id="btn-create-voucher" onclick="openCreateVoucherModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white"><i class="fa-solid fa-plus mr-1"></i>New Voucher</button>
+            </div>
+          </div>
+
+          <div id="fee-whatsapp-banner" class="hidden rounded-2xl p-4 bg-emerald-50 border-2 border-emerald-400 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-extrabold text-emerald-950 text-sm"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1.5"></i>Auto WhatsApp Message Ready!</div>
+              <div id="fee-wa-banner-text" class="text-emerald-800 mt-0.5"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="fee-wa-father-btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow"><i class="fa-brands fa-whatsapp mr-1"></i>Send to Father</a>
+              <a id="fee-wa-student-btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow"><i class="fa-brands fa-whatsapp mr-1"></i>Send to Student</a>
+              <button onclick="document.getElementById('fee-whatsapp-banner').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-white border text-xs font-bold text-slate-600">Dismiss</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+                  <tr>
+                    <th class="px-4 py-3">Student &amp; Photo</th>
+                    <th>Fee Title</th>
+                    <th>Total Payable</th>
+                    <th>Paid / Remaining</th>
+                    <th>Status</th>
+                    <th class="px-4 text-right">Actions &amp; 3-Part Challan</th>
+                  </tr>
+                </thead>
+                <tbody id="fees-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm">
+            <h4 class="font-extrabold text-slate-900 mb-3 text-sm"><i class="fa-solid fa-clock-rotate-left text-emerald-600 mr-2"></i>Fee Payment Receipts Log</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-slate-400 uppercase border-b">
+                  <tr><th class="py-2">Receipt No</th><th>Student</th><th>Fee Title</th><th>Amount Paid</th><th>Date</th><th>Collected By</th></tr>
+                </thead>
+                <tbody id="fee-logs-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. TEACHERS & TIMETABLE ==================== -->
+        <section id="page-teachers" class="erp-page hidden space-y-6">
+          <div id="my-lectures-card" class="hidden bg-gradient-to-r from-teal-800 to-emerald-900 text-white rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase">My Faculty Schedule</span>
+                <h3 id="my-lec-title" class="text-xl font-extrabold mt-1">My Assigned Lectures &amp; Rooms</h3>
+              </div>
+              <span id="my-lec-day" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-extrabold">Today</span>
+            </div>
+            <div id="my-lectures-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-900"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1">
+              <label class="block text-xs font-bold uppercase text-emerald-800 mb-1">Live Search Teacher for Today's Room &amp; Lecture</label>
+              <input id="teacher-live-search" oninput="searchTeacherLive()" placeholder="Type teacher name, Emp Code (e.g. TCH-01) or subject..." class="w-full px-4 py-2.5 rounded-xl border text-sm" />
+            </div>
+            <button id="btn-add-teacher" onclick="openTeacherModal(null)" class="px-5 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-bold shadow-lg">
+              <i class="fa-solid fa-user-plus mr-2"></i>+ Add Teacher &amp; Assign Lectures
+            </button>
+          </div>
+
+          <div id="teacher-live-results" class="hidden space-y-3"></div>
+          <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ==================== 5. STUDENTS DIRECTORY ==================== -->
+        <section id="page-students" class="erp-page hidden space-y-5">
+          <div class="bg-white rounded-2xl p-4 border shadow-sm flex flex-wrap gap-3">
+            <input id="student-search-input" oninput="loadStudents()" placeholder="Search by Roll No, Student Name, Father Name or Phone..." class="flex-1 min-w-[220px] px-4 py-2 rounded-xl border text-sm" />
+            <input id="student-class-filter" oninput="loadStudents()" placeholder="Filter Class (e.g. 11th FSc Pre-Medical)" class="px-3.5 py-2 rounded-xl border text-sm" />
+          </div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+                <tr><th class="px-4 py-3">Photo &amp; Roll No</th><th>Student &amp; Father</th><th>Class</th><th>Portal Login</th><th>Tuition Fee</th><th class="px-4 text-right">View / Edit / Remove</th></tr>
+              </thead>
+              <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== 6. CLASS ATTENDANCE ==================== -->
+        <section id="page-attendance" class="erp-page hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 border shadow-sm flex flex-wrap items-end gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Select Class</label>
+              <select id="att-class" onchange="loadClassAttendance()" class="px-4 py-2 rounded-xl border text-sm bg-white min-w-[220px]"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Date</label>
+              <input id="att-date" type="date" onchange="loadClassAttendance()" class="px-4 py-2 rounded-xl border text-sm bg-white" />
+            </div>
+            <button onclick="loadClassAttendance()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Load Sheet</button>
+          </div>
+
+          <div id="att-lock-banner" class="hidden p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-lock text-base"></i>
+            <span>Attendance for this class and date has already been saved once and is now LOCKED. Teachers cannot re-submit saved attendance. Only Owner/Admin can modify it.</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+                <tr><th class="px-4 py-3">Photo &amp; Student</th><th>Roll No</th><th>Attendance Status</th></tr>
+              </thead>
+              <tbody id="att-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+            <div class="p-4 bg-slate-50 border-t flex justify-end">
+              <button id="btn-save-att" onclick="submitAttendance()" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold shadow disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-save mr-1.5"></i>Save Attendance
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. EXAM MARKS & RESULTS ==================== -->
+        <section id="page-results" class="erp-page hidden space-y-6">
+          <div class="p-4 bg-white rounded-2xl border flex flex-wrap items-center gap-3">
+            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-filter mr-1"></i>Subject-Wise &amp; Class Filter:</span>
+            <input id="res-filter-class" oninput="loadResults()" placeholder="Filter Class (e.g. 11th FSc Pre-Medical)" class="px-3 py-1.5 rounded-xl border text-xs" />
+            <input id="res-filter-subject" oninput="loadResults()" placeholder="Filter Subject (e.g. Physics, Biology)" class="px-3 py-1.5 rounded-xl border text-xs" />
+            <input id="res-filter-q" oninput="loadResults()" placeholder="Search Student Roll/Name..." class="px-3 py-1.5 rounded-xl border text-xs" />
+          </div>
+
+          <div id="result-entry-card" class="bg-white rounded-2xl p-6 border shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">Upload Student Marks / Exam Result (Subject-Wise or Full 10 Columns)</h3>
+                <p class="text-xs text-slate-500">Leave unused subjects blank or obtained empty — only filled subjects are included in totals &amp; percentage.</p>
+              </div>
+              <button type="button" onclick="clearResultSubjects()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+                <i class="fa-solid fa-eraser mr-1"></i>Single-Subject Mode (Clear All)
+              </button>
+            </div>
+            <form id="result-form" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Find &amp; Select Student *</label>
+                  <input id="res-student-search" type="text" oninput="filterResultStudents(this.value)" placeholder="Type Roll No or Name..." class="w-full px-3 py-2 rounded-xl border mb-2 text-xs" />
+                  <select id="res-student" required class="w-full px-3.5 py-2 rounded-xl border text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Exam / Subject Test Title *</label>
+                  <input id="res-exam" required value="Final Term Assessment 2026" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="res-10-cols"></div>
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-800 text-white text-sm font-bold shadow-lg">
+                  <i class="fa-solid fa-upload mr-2"></i>Save Marks &amp; Prepare WhatsApp
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border shadow-sm">
+            <h4 class="font-bold text-slate-800 mb-4">Published Results &amp; Subject-Wise Marks Gazette</h4>
+            <div id="results-list" class="space-y-4"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. TEST SCHEDULES ==================== -->
+        <section id="page-tests" class="erp-page hidden space-y-5">
+          <div id="test-create-card" class="bg-white rounded-2xl p-5 border shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Publish / Update Test Schedule &amp; Timings</h3>
+            <form id="test-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+              <input type="hidden" id="tst-id" />
+              <input id="tst-class" required placeholder="Class (e.g. 11th FSc Pre-Medical)" class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-subject" required placeholder="Subject (e.g. Physics)" class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-room" value="Room 101" placeholder="Room No" class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-date" type="date" required class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-start" required placeholder="Start Time (e.g. 09:00 AM)" class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-end" required placeholder="End Time (e.g. 10:30 AM)" class="px-3.5 py-2 rounded-xl border" />
+              <input id="tst-syllabus" required placeholder="Full Syllabus Range (e.g. Chapter 1 to 3 Complete)..." class="md:col-span-2 px-3.5 py-2 rounded-xl border" />
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-800 text-white font-bold">Save Test</button>
+                <button type="button" onclick="resetTestForm()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+                <tr><th class="px-4 py-3">Date</th><th>Time</th><th>Class</th><th>Subject</th><th>Syllabus</th><th>Room</th><th id="tests-action-th" class="px-4 text-right">Actions</th></tr>
+              </thead>
+              <tbody id="tests-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== 9. UPCOMING EVENTS ==================== -->
+        <section id="page-events" class="erp-page hidden space-y-5">
+          <div id="event-create-card" class="bg-white rounded-2xl p-5 border shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Announce / Update Campus Event</h3>
+            <form id="event-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+              <input type="hidden" id="ev-id" />
+              <input id="ev-title" required placeholder="Event Title" class="px-3.5 py-2 rounded-xl border" />
+              <input id="ev-date" type="date" required class="px-3.5 py-2 rounded-xl border" />
+              <input id="ev-time" value="10:00 AM" placeholder="Time" class="px-3.5 py-2 rounded-xl border" />
+              <input id="ev-venue" value="Main Hall" placeholder="Venue" class="px-3.5 py-2 rounded-xl border" />
+              <input id="ev-desc" required placeholder="Event details & instructions..." class="md:col-span-3 px-3.5 py-2 rounded-xl border" />
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-800 text-white font-bold">Post Event</button>
+                <button type="button" onclick="resetEventForm()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 10. SETTINGS & SECURITY ACCESS CONTROL ==================== -->
+        <section id="page-settings" class="erp-page hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border shadow-sm max-w-5xl space-y-5">
+            <div class="border-b pb-3">
+              <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-building-columns text-emerald-700 mr-2"></i>College Settings, Location, Bank &amp; Watermark</h3>
+              <p class="text-xs text-slate-500">Updates apply across Login, Header, Dashboard, Background Watermark, and 3-Part Bank Challan</p>
+            </div>
+            <form id="settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">College Name *</label>
+                <input id="set-college" required class="w-full px-3.5 py-2 rounded-xl border font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Campus / Branch Location *</label>
+                <input id="set-location" required placeholder="e.g. Main Campus" class="w-full px-3.5 py-2 rounded-xl border font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Place / City / Area Name *</label>
+                <input id="set-place" required placeholder="e.g. Gulgasht Colony, Multan" class="w-full px-3.5 py-2 rounded-xl border font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Contact Phone</label>
+                <input id="set-phone" class="w-full px-3.5 py-2 rounded-xl border" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Bank Name</label>
+                <input id="set-bank-name" class="w-full px-3.5 py-2 rounded-xl border" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Bank Account Number</label>
+                <input id="set-bank-no" class="w-full px-3.5 py-2 rounded-xl border font-mono" />
+              </div>
+              <div class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border flex flex-col sm:flex-row items-center gap-4">
+                <img id="set-logo-preview" src="" alt="Logo" class="w-16 h-16 rounded-xl object-contain bg-white border p-1" />
+                <div class="flex-1 w-full space-y-2">
+                  <label class="block text-xs font-bold text-slate-700">College Logo (Upload File or Paste URL)</label>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">
+                      Upload Logo
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'set-logo-preview', null, 'set-logo-url')" />
+                    </label>
+                    <input id="set-logo-url" oninput="previewDirectUrl(this.value, 'set-logo-preview', null)" class="flex-1 px-3 py-1.5 rounded-xl border bg-white text-xs font-mono" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Active Session</label>
+                <input id="set-session" class="w-full px-3.5 py-2 rounded-xl border" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key (Optional for AI Chatbot)</label>
+                <input id="set-gemini" type="password" placeholder="Optional AI key" class="w-full px-3.5 py-2 rounded-xl border font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp Auto-API URL (Optional)</label>
+                <input id="set-wa-url" placeholder="https://api.your-whatsapp-gateway.com/send" class="w-full px-3.5 py-2 rounded-xl border text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp API Token (Optional)</label>
+                <input id="set-wa-token" type="password" placeholder="Bearer token" class="w-full px-3.5 py-2 rounded-xl border text-xs font-mono" />
+              </div>
+              <div class="md:col-span-2 flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-800 text-white font-bold shadow">Save College Settings</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border-2 border-emerald-200 shadow-sm max-w-5xl space-y-6">
+            <div class="border-b pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-shield-halved text-emerald-700 mr-2"></i>Security &amp; Role Access Control (Owner &amp; Admin Only)</h3>
+                <p class="text-xs text-slate-500">Manage strict role permissions, one-time teacher attendance locks, generic role logins &amp; password resets</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Zero-Trust RBAC Active</span>
+            </div>
+
+            <form id="security-policy-form" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <label class="p-3.5 rounded-2xl border bg-slate-50 flex items-start gap-3 cursor-pointer">
+                <input id="sec-teacher-lock" type="checkbox" class="mt-1 accent-emerald-700 w-4 h-4" />
+                <div>
+                  <div class="font-extrabold text-slate-900">Lock Teacher Attendance After 1st Save</div>
+                  <div class="text-slate-500 mt-0.5">Teachers can mark attendance once per class/date; cannot re-edit once saved.</div>
+                </div>
+              </label>
+
+              <label class="p-3.5 rounded-2xl border bg-slate-50 flex items-start gap-3 cursor-pointer">
+                <input id="sec-collector-fees" type="checkbox" class="mt-1 accent-emerald-700 w-4 h-4" />
+                <div>
+                  <div class="font-extrabold text-slate-900">Restrict Fee Collector to Fees &amp; Defaulters Only</div>
+                  <div class="text-slate-500 mt-0.5">Collector can generate vouchers, collect fees, view dashboard defaulters &amp; auto-WhatsApp parents.</div>
+                </div>
+              </label>
+
+              <label class="p-3.5 rounded-2xl border bg-slate-50 flex items-start gap-3 cursor-pointer">
+                <input id="sec-clerk-restrict" type="checkbox" class="mt-1 accent-emerald-700 w-4 h-4" />
+                <div>
+                  <div class="font-extrabold text-slate-900">Restrict Clerk from Student Records</div>
+                  <div class="text-slate-500 mt-0.5">Clerk manages Tests, Events, Results &amp; Teachers (with pictures + lectures), and cannot modify students.</div>
+                </div>
+              </label>
+
+              <label class="p-3.5 rounded-2xl border bg-slate-50 flex items-start gap-3 cursor-pointer">
+                <input id="sec-student-ro" type="checkbox" class="mt-1 accent-emerald-700 w-4 h-4" />
+                <div>
+                  <div class="font-extrabold text-slate-900">Enforce Strict Read-Only Student Portal</div>
+                  <div class="text-slate-500 mt-0.5">Students can view full own record (fees, exams, events, attendance) and cannot upload anything.</div>
+                </div>
+              </label>
+
+              <div class="md:col-span-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow">
+                  <i class="fa-solid fa-lock mr-1.5"></i>Save Security Policy Rules
+                </button>
+              </div>
+            </form>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-emerald-950 mb-3">Active Role Permissions Matrix</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white border"><strong class="text-emerald-800">Owner &amp; Admin (Office/Principal):</strong><div class="text-slate-600 mt-1">Full access to all modules, Admissions, Student/Teacher Photo edits, Fees, Exams, &amp; Security Settings.</div></div>
+                <div class="p-3 rounded-xl bg-white border"><strong class="text-cyan-800">Fee Collector:</strong><div class="text-slate-600 mt-1">Fees ONLY + Dashboard Defaulters + Generate Paid/Unpaid Vouchers + Collect Fees + Auto WhatsApp Father/Student + Chatbot.</div></div>
+                <div class="p-3 rounded-xl bg-white border"><strong class="text-amber-800">Clerk:</strong><div class="text-slate-600 mt-1">Test Schedules &amp; Time, Post Events, Enter Results, Add/Edit Teachers with Picture &amp; Assign Lectures (No Student modification).</div></div>
+                <div class="p-3 rounded-xl bg-white border"><strong class="text-teal-800">Teacher:</strong><div class="text-slate-600 mt-1">Mark Attendance (1-time save lock), View &amp; Upload Subject-Wise Student Marks, View Assigned Lectures, Tests &amp; Events.</div></div>
+                <div class="p-3 rounded-xl bg-white border"><strong class="text-blue-800">Student:</strong><div class="text-slate-600 mt-1">Read-Only complete own record (Fees, Challan, Exam Results, Attendance, Events, Tests, Faculty Rooms) + Chatbot.</div></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-amber-950"><i class="fa-solid fa-key mr-1.5"></i>Reset Password (Student Roll No / Teacher Code / Role Username)</h4>
+              <form id="sec-reset-username-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <input id="sec-reset-uname" required placeholder="Enter Username / Roll No / Emp Code (e.g. MED-24-01, collector)" class="px-3 py-2 rounded-xl border bg-white" />
+                <input id="sec-reset-upass" required placeholder="New Password" class="px-3 py-2 rounded-xl border bg-white" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold">Reset Password</button>
+              </form>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border space-y-3">
+              <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-800">Create New Role Account</h4>
+              <form id="sec-create-user-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+                <select id="sec-new-role" class="px-3 py-2 rounded-xl border bg-white font-bold">
+                  <option value="fee_collector">Fee Collector</option>
+                  <option value="clerk">Clerk</option>
+                  <option value="office">Admin Office</option>
+                  <option value="principal">Principal</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="super_admin">Owner</option>
+                </select>
+                <input id="sec-new-username" required placeholder="Login Username (e.g. collector2)" class="px-3 py-2 rounded-xl border bg-white" />
+                <input id="sec-new-pass" required placeholder="Password" class="px-3 py-2 rounded-xl border bg-white" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 text-white font-bold">+ Create Role Account</button>
+              </form>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-800">Role Portal Accounts, Password Reset &amp; Status Control</h4>
+                <input id="sec-user-filter" oninput="renderSecurityUsers()" placeholder="Filter role or username..." class="px-3 py-1.5 rounded-xl border text-xs" />
+              </div>
+              <div class="overflow-x-auto border rounded-2xl">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-500 uppercase border-b">
+                    <tr><th class="px-4 py-2.5">Role</th><th>Login Username</th><th>Status</th><th class="px-4 text-right">Reset Password / Suspend</th></tr>
+                  </thead>
+                  <tbody id="sec-users-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== OFFICIAL 3-PART CHALLAN MODAL ==================== -->
+  <div id="voucher-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden max-h-[95vh] overflow-y-auto">
+      <div class="no-print px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-sm uppercase tracking-wider">Official 3-Part Fee Challan Voucher</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Print 3-Part Challan</button>
+          <button onclick="closeModal('voucher-modal')" class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold">Close</button>
+        </div>
+      </div>
+      <div id="printable-3part-challan" class="p-4 bg-white flex flex-col md:flex-row gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== COLLECT FEE MODAL ==================== -->
+  <div id="collect-fee-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h3 class="font-extrabold text-lg">Collect / Submit Fee</h3>
+        <button onclick="closeModal('collect-fee-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="collect-fee-form" class="space-y-3 text-sm">
+        <input type="hidden" id="cf-fee-id" />
+        <div id="cf-student-info" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs"></div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Amount Paying Now (PKR) *</label>
+          <input id="cf-amount" type="number" step="0.01" required class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-emerald-500 font-extrabold text-emerald-800" />
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border space-y-2">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input id="cf-fine-enable" type="checkbox" class="accent-rose-600" /> Apply Late Fine (%)
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="cf-fine-pct" type="number" value="5" placeholder="Fine %" class="px-2.5 py-1.5 rounded-lg border text-xs" />
+            <input id="cf-fine-reason" placeholder="Reason (e.g. Late Fee)" class="px-2.5 py-1.5 rounded-lg border text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Payment Note</label>
+          <input id="cf-note" placeholder="e.g. 2nd Installment" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('collect-fee-modal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">Submit Fee &amp; Auto WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE NEW VOUCHER MODAL ==================== -->
+  <div id="create-voucher-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h3 class="font-extrabold text-lg">Generate Fee Voucher (Paid / Unpaid)</h3>
+        <button onclick="closeModal('create-voucher-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="create-voucher-form" class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Select Student *</label>
+          <select id="cv-student" required class="w-full mt-1 px-3 py-2 rounded-xl border bg-white"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Voucher / Month Title *</label>
+          <input id="cv-title" required placeholder="e.g. Monthly Tuition - Nov 2026" class="w-full mt-1 px-3 py-2 rounded-xl border" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Tuition Fee *</label>
+            <input id="cv-tuition" type="number" required value="5000" class="w-full mt-1 px-3 py-2 rounded-xl border" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Other Charges</label>
+            <input id="cv-other" type="number" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-emerald-700">Paid Now</label>
+            <input id="cv-paid" type="number" value="0" class="w-full mt-1 px-3 py-2 rounded-xl border border-emerald-500 font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Due Date</label>
+          <input id="cv-due" type="date" class="w-full mt-1 px-3 py-2 rounded-xl border" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('create-voucher-modal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">Generate &amp; Notify Father</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER ADD / EDIT MODAL ==================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h3 id="teacher-modal-title" class="font-extrabold text-lg">Add / Edit Teacher Profile</h3>
+        <button onclick="closeModal('teacher-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="teacher-form" class="space-y-4 text-sm">
+        <input type="hidden" id="tch-id" />
+
+        <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-20 h-20 rounded-full border-2 border-teal-600 bg-white overflow-hidden shrink-0 flex items-center justify-center shadow">
+            <img id="tch-photo-preview" src="" alt="Teacher" class="hidden w-full h-full object-cover" />
+            <i id="tch-photo-fallback" class="fa-solid fa-chalkboard-user text-3xl text-teal-300"></i>
+          </div>
+          <div class="flex-1 w-full space-y-2">
+            <label class="block text-xs font-extrabold text-teal-950 uppercase">Teacher Picture (Upload Image or Paste URL)</label>
+            <div class="flex flex-wrap gap-2 items-center">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">
+                <i class="fa-solid fa-upload mr-1"></i>Upload Photo
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'tch-photo-preview', 'tch-photo-fallback', 'tch-photo-url')" />
+              </label>
+              <input id="tch-photo-url" oninput="previewDirectUrl(this.value, 'tch-photo-preview', 'tch-photo-fallback')" placeholder="Or paste photo URL (https://...)" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border bg-white text-xs" />
+              <button type="button" onclick="clearPhoto('tch-photo-preview','tch-photo-fallback','tch-photo-url')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="text-xs font-bold text-slate-600">Employee Code *</label><input id="tch-code" required placeholder="TCH-05" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Teacher Name / Title *</label><input id="tch-name" required placeholder="Teacher Name" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Qualification</label><input id="tch-qual" placeholder="M.Phil / PhD" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Department</label><input id="tch-dept" placeholder="Computer Science" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Main Subject *</label><input id="tch-sub" required placeholder="Physics" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Phone *</label><input id="tch-phone" required placeholder="0300-..." class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Email</label><input id="tch-email" placeholder="teacher@college.edu" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div id="tch-salary-wrap"><label class="text-xs font-bold text-slate-600">Salary (PKR)</label><input id="tch-salary" type="number" placeholder="85000" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Address</label><input id="tch-address" placeholder="Residential Address" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Portal Login Password</label><input id="tch-pass" placeholder="Leave blank to keep existing (Default: teacher123)" class="w-full mt-1 px-3 py-2 rounded-xl border bg-amber-50" /></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-emerald-950">Assign Lecture Slots &amp; Rooms</h4>
+            <button type="button" onclick="addTimetableSlotRow()" class="px-3 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold">+ Add Lecture Slot</button>
+          </div>
+          <div id="timetable-slots-container" class="space-y-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('teacher-modal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">Save Teacher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT STUDENT MODAL (ALL ADMISSION DATA + PHOTO) ==================== -->
+  <div id="edit-student-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h3 class="font-extrabold text-lg">Edit Student Complete Admission Record &amp; Photo</h3>
+        <button onclick="closeModal('edit-student-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="edit-student-form" class="space-y-4 text-sm">
+        <input type="hidden" id="es-id" />
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-20 h-20 rounded-full border-2 border-emerald-600 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+            <img id="es-photo-preview" src="" alt="Student" class="hidden w-full h-full object-cover" />
+            <i id="es-photo-fallback" class="fa-solid fa-user-graduate text-3xl text-emerald-300"></i>
+          </div>
+          <div class="flex-1 w-full space-y-1.5">
+            <label class="block text-xs font-bold text-emerald-950">Student Photo (Upload File or Paste URL)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">
+                <i class="fa-solid fa-upload mr-1"></i>Upload
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'es-photo-preview', 'es-photo-fallback', 'es-photo-url')" />
+              </label>
+              <input id="es-photo-url" oninput="previewDirectUrl(this.value, 'es-photo-preview', 'es-photo-fallback')" placeholder="Photo URL..." class="flex-1 px-3 py-1.5 rounded-lg border bg-white text-xs" />
+              <button type="button" onclick="clearPhoto('es-photo-preview','es-photo-fallback','es-photo-url')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Remove Photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="text-xs font-bold text-slate-600">Roll No *</label><input id="es-roll" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Full Name *</label><input id="es-name" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Father Name *</label><input id="es-father" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Class / Program *</label><input id="es-class" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Section</label><input id="es-section" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Session</label><input id="es-session" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Student Phone *</label><input id="es-phone" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Father WhatsApp *</label><input id="es-whatsapp" required class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Student WhatsApp</label><input id="es-student-whatsapp" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Email</label><input id="es-email" type="email" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Admission Date</label><input id="es-admission-date" type="date" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Status</label>
+            <select id="es-status" class="w-full mt-1 px-3 py-2 rounded-xl border bg-white font-bold">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="graduated">Graduated</option>
+            </select>
+          </div>
+          <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200"><label class="text-xs font-bold text-purple-900">Portal Username</label><input id="es-portal-user" class="w-full mt-1 px-3 py-1.5 rounded-lg border bg-white text-xs font-bold" /></div>
+          <div class="p-2.5 bg-purple-50 rounded-xl border border-purple-200"><label class="text-xs font-bold text-purple-900">Portal Password</label><input id="es-portal-pass" class="w-full mt-1 px-3 py-1.5 rounded-lg border bg-white text-xs font-bold" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Residential Address</label><input id="es-address" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="text-xs font-bold text-slate-700">Course Package / Tuition Fee (PKR)</label><input id="es-tuition" type="number" class="w-full mt-1 px-3 py-2 rounded-xl border font-bold text-emerald-800 bg-white" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Other Charges Label</label><input id="es-other-label" class="w-full mt-1 px-3 py-2 rounded-xl border bg-white" /></div>
+          <div><label class="text-xs font-bold text-slate-700">Other Charges Amount (PKR)</label><input id="es-other-amt" type="number" class="w-full mt-1 px-3 py-2 rounded-xl border font-bold bg-white" /></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-student-modal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">Save All Student Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW FULL STUDENT PROFILE MODAL ==================== -->
+  <div id="view-student-modal" class="hidden fixed inset-0 z-[9995] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b">
+        <h3 class="font-extrabold text-lg">Student Complete Admission &amp; Academic Profile</h3>
+        <button onclick="closeModal('view-student-modal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="view-student-content" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING AI CHATBOT ==================== -->
+  <div id="chatbot-wrapper" class="hidden no-print" style="position:fixed; bottom:20px; right:20px; z-index:9990; display:none;">
+    <div id="chat-window" class="hidden mb-3 w-[340px] sm:w-[400px] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden" style="height: 510px; display:none;">
+      <div class="flex flex-col h-full">
+        <div class="bg-emerald-900 text-white p-4 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-robot"></i></div>
+            <div>
+              <div class="font-bold text-sm leading-tight">Universal Campus AI</div>
+              <div class="text-[10px] text-emerald-300">Instant Answers for Fees, Defaulters, Marks, Tests &amp; Security</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleChat()" class="w-7 h-7 rounded-full hover:bg-white/15 text-white flex items-center justify-center"><i class="fa-solid fa-chevron-down"></i></button>
+        </div>
+
+        <div class="px-3 py-2 bg-emerald-50 border-b flex flex-wrap gap-1.5 shrink-0">
+          <button type="button" onclick="quickChat('Security & Roles')" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">Roles &amp; Security</button>
+          <button type="button" onclick="quickChat('Fee defaulters')" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">Defaulters</button>
+          <button type="button" onclick="quickChat('Tests')" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">Tests</button>
+          <button type="button" onclick="quickChat('Events')" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">Events</button>
+          <button type="button" onclick="quickChat('MED-24-01')" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">MED-24-01</button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs bg-slate-50 scrollbar-thin">
+          <div class="bg-white p-3 rounded-2xl border text-slate-700 shadow-sm">
+            Assalam-o-Alaikum! Main aapka College AI Assistant hoon. Aap system ke bare mein, fees/defaulters, results, subject marks, tests, events, teachers ka room, ya study questions pooch sakte hain!
+          </div>
+        </div>
+
+        <form id="chat-form" class="p-3 border-t bg-white flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleVoiceInput()" title="Speak Question" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-100 flex items-center justify-center text-slate-700"><i class="fa-solid fa-microphone"></i></button>
+          <input id="chat-input" autocomplete="off" placeholder="Type question, Roll No, or 'Help'..." class="flex-1 px-3.5 py-2 rounded-full bg-slate-100 text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="w-9 h-9 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <button type="button" onclick="toggleChat()" title="Open Campus AI Chatbot"
+            class="flex items-center gap-2 px-4 py-3.5 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white shadow-2xl text-sm font-bold hover:scale-105 transition border-2 border-white cursor-pointer">
+      <i class="fa-solid fa-comments text-lg"></i>
+      <span>AI Assistant</span>
+    </button>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const API_BASE = "";
+    let AUTH_TOKEN = localStorage.getItem("erp_token") || "";
+    let CURRENT_USER = null;
+    let CURRENT_COLLEGE = {};
+    let CURRENT_SECURITY = {
+      teacher_lock_attendance: true,
+      collector_fees_only: true,
+      clerk_restrict_students: true,
+      student_read_only: true
+    };
+    let ALL_TEACHERS_CACHE = [];
+    let ALL_STUDENTS_CACHE = [];
+    let ALL_TESTS_CACHE = [];
+    let ALL_EVENTS_CACHE = [];
+    let ALL_FEES_CACHE = [];
+    let SEC_USERS_CACHE = [];
+    let STUDENT_PORTAL_DATA = null;
+    let CURRENT_FEE_STATUS = "";
+    let attChartInstance = null;
+    let feeChartInstance = null;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function showToast(msg, type = "success") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `${type === "error" ? "bg-rose-600" : "bg-emerald-600"} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (AUTH_TOKEN) headers["Authorization"] = `Bearer ${AUTH_TOKEN}`;
+      const res = await fetch(API_BASE + path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.style.display = "flex";
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.style.display = "none";
+    }
+    function toggleSidebar() { document.getElementById("sidebar").classList.toggle("-translate-x-full"); }
+    function fillDemo(u, p) { document.getElementById("login-username").value = u; document.getElementById("login-password").value = p; }
+    function genRandomPass(targetId) { document.getElementById(targetId).value = "STU" + Math.floor(1000 + Math.random() * 9000); }
+    function syncPortalUsername() { document.getElementById("adm-portal-user").value = document.getElementById("adm-roll").value.trim(); }
+
+    function toggleLoginPassword() {
+      const inp = document.getElementById("login-password");
+      const eye = document.getElementById("login-pass-eye");
+      if (inp.type === "password") {
+        inp.type = "text";
+        eye.classList.remove("fa-eye");
+        eye.classList.add("fa-eye-slash");
+      } else {
+        inp.type = "password";
+        eye.classList.remove("fa-eye-slash");
+        eye.classList.add("fa-eye");
+      }
+    }
+
+    function handleImageUpload(fileInput, previewImgId, fallbackIconId, urlInputId) {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 320;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+          document.getElementById(urlInputId).value = compressed;
+          previewDirectUrl(compressed, previewImgId, fallbackIconId);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewDirectUrl(url, previewImgId, fallbackIconId) {
+      const img = document.getElementById(previewImgId);
+      const fb = fallbackIconId ? document.getElementById(fallbackIconId) : null;
+      if (!img) return;
+      if (url && url.trim()) {
+        img.src = url.trim();
+        img.classList.remove("hidden");
+        if (fb) fb.classList.add("hidden");
+        img.onerror = () => { img.classList.add("hidden"); if (fb) fb.classList.remove("hidden"); };
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        if (fb) fb.classList.remove("hidden");
+      }
+    }
+
+    function clearPhoto(previewImgId, fallbackIconId, urlInputId) {
+      document.getElementById(urlInputId).value = "";
+      previewDirectUrl("", previewImgId, fallbackIconId);
+    }
+
+    function applyBranding(college) {
+      if (!college) return;
+      CURRENT_COLLEGE = { ...CURRENT_COLLEGE, ...college };
+      const name = CURRENT_COLLEGE.college_name || "Punjab College of Sciences";
+      const loc = CURRENT_COLLEGE.campus_location || "Main Campus";
+      const place = CURRENT_COLLEGE.campus_place || "";
+      const fullLoc = place ? `${loc} • ${place}` : loc;
+      const logo = CURRENT_COLLEGE.college_logo_url || "https://cdn-icons-png.flaticon.com/512/2997/2997295.png";
+      const sess = CURRENT_COLLEGE.current_session || "2025-2026";
+
+      document.title = `${name} — ERP`;
+      document.getElementById("wm-college-name").textContent = `${name} • ${fullLoc}`;
+      document.getElementById("login-college-name").textContent = name;
+      document.getElementById("login-campus-subtitle").innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${esc(fullLoc)}`;
+      document.getElementById("login-session-text").textContent = `Academic Session ${sess} • Role-Based Enterprise Portal`;
+      document.getElementById("sidebar-college-name").textContent = name;
+      document.getElementById("sidebar-campus-name").textContent = fullLoc;
+      document.getElementById("header-campus-text").textContent = fullLoc;
+      document.getElementById("dash-college-title").textContent = name;
+      document.getElementById("dash-campus-title").innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${esc(fullLoc)}`;
+      document.getElementById("dash-session-badge").textContent = `Academic Session ${sess}`;
+
+      [document.getElementById("wm-logo-img"), document.getElementById("login-logo-img"), document.getElementById("sidebar-logo-img"), document.getElementById("dash-logo-img")].forEach(img => {
+        if (img && logo) { img.src = logo; img.classList.remove("hidden"); }
+      });
+    }
+
+    // ==================== AUTH ====================
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("login-username").value,
+            password: document.getElementById("login-password").value
+          })
+        });
+        AUTH_TOKEN = res.token;
+        localStorage.setItem("erp_token", AUTH_TOKEN);
+        enterApp(res.user, res.college, res.security);
+        showToast(`Welcome ${res.user.full_name}!`);
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    function logout() {
+      AUTH_TOKEN = ""; CURRENT_USER = null; localStorage.removeItem("erp_token");
+      document.getElementById("app-shell").classList.add("hidden");
+      const cw = document.getElementById("chatbot-wrapper");
+      if (cw) { cw.classList.add("hidden"); cw.style.display = "none"; }
+      const cwin = document.getElementById("chat-window");
+      if (cwin) { cwin.classList.add("hidden"); cwin.style.display = "none"; }
+      document.getElementById("login-view").classList.remove("hidden");
+    }
+
+    function enterApp(user, college, security) {
+      CURRENT_USER = user;
+      if (security) CURRENT_SECURITY = { ...CURRENT_SECURITY, ...security };
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      const cw = document.getElementById("chatbot-wrapper");
+      if (cw) { cw.classList.remove("hidden"); cw.style.display = "block"; }
+
+      document.getElementById("user-fullname").textContent = user.full_name;
+      document.getElementById("user-role-badge").textContent = user.role.replace("_", " ").toUpperCase();
+      document.getElementById("user-avatar").textContent = user.full_name.charAt(0).toUpperCase();
+      applyBranding(college);
+
+      applyRolePermissions();
+      buildTenResultRows();
+      recalcAdmissionTotals();
+
+      if (user.role === "student") navigate("student-portal");
+      else if (user.role === "fee_collector") navigate("dashboard");
+      else if (user.role === "clerk") navigate("tests");
+      else if (user.role === "teacher") navigate("teachers");
+      else navigate("dashboard");
+    }
+
+    function applyRolePermissions() {
+      const r = CURRENT_USER.role;
+      document.querySelectorAll("#sidebar-nav [data-roles]").forEach(btn => {
+        const roles = btn.getAttribute("data-roles").split(",");
+        let show = roles.includes(r);
+        if (r === "fee_collector" && btn.getAttribute("data-page") === "admissions" && !CURRENT_SECURITY.collector_fees_only) show = true;
+        btn.classList.toggle("hidden", !show);
+      });
+
+      const isAdminOrOffice = ["super_admin", "principal", "office"].includes(r);
+      const isClerkOrAdmin = ["super_admin", "principal", "office", "clerk"].includes(r);
+      const isTeacherClerkAdmin = ["super_admin", "principal", "office", "clerk", "teacher"].includes(r);
+      const isFeeOrAdmin = ["super_admin", "principal", "office", "fee_collector"].includes(r);
+
+      document.getElementById("btn-add-teacher").classList.toggle("hidden", !isClerkOrAdmin);
+      document.getElementById("tch-salary-wrap").classList.toggle("hidden", !isAdminOrOffice);
+      document.getElementById("btn-create-voucher").classList.toggle("hidden", !isFeeOrAdmin);
+      document.getElementById("result-entry-card").classList.toggle("hidden", !isTeacherClerkAdmin);
+      document.getElementById("test-create-card").classList.toggle("hidden", !isClerkOrAdmin);
+      document.getElementById("event-create-card").classList.toggle("hidden", !isClerkOrAdmin);
+      document.getElementById("tests-action-th").classList.toggle("hidden", !isClerkOrAdmin);
+
+      const feeBtn = document.getElementById("dash-goto-fees-btn");
+      if (feeBtn) feeBtn.classList.toggle("hidden", r === "teacher");
+      const stuBtn = document.getElementById("dash-goto-students-btn");
+      if (stuBtn) stuBtn.classList.toggle("hidden", r === "fee_collector");
+      const attKpi = document.getElementById("dash-att-kpi-card");
+      if (attKpi) attKpi.classList.toggle("hidden", r === "fee_collector");
+      const chartsRow = document.getElementById("dash-charts-row");
+      if (chartsRow) chartsRow.classList.toggle("hidden", r === "fee_collector");
+    }
+
+    const PAGE_HEADERS = {
+      dashboard: ["Executive Dashboard", "Live campus overview, weekly tests, all events & fee defaulters"],
+      "student-portal": ["My Student Portal", "Read-only complete record: fees, results, attendance, tests & events"],
+      admissions: ["Student Admissions", "Enroll students with photo ID & portal credentials"],
+      fees: ["Fees & 3-Part Bank Challan", "Collect fees, generate Paid/Unpaid vouchers & send auto WhatsApp"],
+      teachers: ["Faculty & Lecture Schedule", "Teachers directory with pictures, live rooms & assigned lectures"],
+      students: ["Students Directory", "Search, view, edit (with full admission data & photo) & remove students"],
+      attendance: ["Class Attendance", "Mark daily student attendance (Teachers: locked after first save)"],
+      results: ["Exam Marks & Results", "Subject-wise marks view/upload, 10-subject gazette & WhatsApp"],
+      tests: ["Test Schedules", "Publish & track class test dates, timings & syllabus"],
+      events: ["Upcoming Campus Events", "Manage & view college events and functions"],
+      settings: ["Settings & Security Control", "College branding, location & role-based security policies"]
+    };
+
+    function navigate(page) {
+      document.querySelectorAll(".erp-page").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById(`page-${page}`);
+      if (!target) return;
+      target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-page") === page));
+      if (PAGE_HEADERS[page]) {
+        document.getElementById("page-title").textContent = PAGE_HEADERS[page][0];
+        document.getElementById("page-subtitle").textContent = PAGE_HEADERS[page][1];
+      }
+
+      if (page === "dashboard") loadDashboard();
+      if (page === "student-portal") loadStudentPortal();
+      if (page === "fees") loadFees();
+      if (page === "teachers") loadTeachers();
+      if (page === "students") loadStudents();
+      if (page === "attendance") initAttendancePage();
+      if (page === "results") loadResults();
+      if (page === "tests") loadTests();
+      if (page === "events") loadEvents();
+      if (page === "settings") { loadSettings(); loadSecurity(); }
+    }
+
+    // ==================== DASHBOARD ====================
+    async function loadDashboard() {
+      try {
+        const d = await apiFetch("/api/dashboard");
+        applyBranding({ college_name: d.college_name, campus_location: d.campus_location, campus_place: d.campus_place, college_logo_url: d.college_logo_url, current_session: d.current_session });
+        document.getElementById("kpi-active-students").textContent = d.total_active_students;
+        document.getElementById("kpi-attendance").textContent = `${d.overall_attendance_pct}%`;
+        document.getElementById("kpi-attendance-bar").style.width = `${d.overall_attendance_pct}%`;
+        document.getElementById("kpi-collected").textContent = `PKR ${Number(d.fee_summary.collected).toLocaleString()}`;
+        document.getElementById("kpi-receivable").textContent = `Out of PKR ${Number(d.fee_summary.receivable).toLocaleString()}`;
+        document.getElementById("kpi-balance").textContent = `PKR ${Number(d.fee_summary.balance).toLocaleString()}`;
+        document.getElementById("kpi-defaulters").textContent = `${d.fee_summary.defaulters_count} Students`;
+        document.getElementById("kpi-paid-count").textContent = `Fully Paid: ${d.fee_summary.paid_students_count}`;
+
+        document.getElementById("dash-students-gallery").innerHTML = (d.recent_students || []).map(s => `
+          <div class="p-3 rounded-2xl border bg-slate-50/70 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full border-2 border-emerald-600 bg-white overflow-hidden shrink-0 flex items-center justify-center shadow-sm">
+              ${s.photo_url ? `<img src="${esc(s.photo_url)}" class="w-full h-full object-cover" />` : '<i class="fa-solid fa-user-graduate text-slate-400"></i>'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-xs text-slate-900 truncate">${esc(s.full_name)}</div>
+              <div class="text-[11px] font-bold text-emerald-700">${esc(s.roll_no)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${esc(s.class_name)}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${s.fee_status === "paid" ? "bg-emerald-100 text-emerald-800" : (s.fee_status === "partial" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800")}">${esc(s.fee_status)}</span>
+            </div>
+          </div>`).join("") || `<p class="text-xs text-slate-400">No students enrolled yet.</p>`;
+
+        const collegeName = d.college_name || "College";
+        document.getElementById("dash-defaulters-body").innerHTML = d.defaulters_list.map(x => {
+          const pWa = (x.parent_whatsapp || x.phone || "").replace(/\D/g, "");
+          const msg = encodeURIComponent(`Assalam-o-Alaikum! ${collegeName} Fee Reminder for ${x.full_name} (Roll: ${x.roll_no}). Remaining Fee Balance: PKR ${Number(x.remaining_balance).toLocaleString()}. Please submit at your earliest.`);
+          return `
+          <tr>
+            <td class="py-2.5 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full border overflow-hidden bg-white shrink-0 flex items-center justify-center">
+                ${x.photo_url ? `<img src="${esc(x.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-xs text-slate-400"></i>'}
+              </div>
+              <div>
+                <div class="font-bold text-slate-900">${esc(x.full_name)}</div>
+                <div class="text-[11px] text-slate-400">S/O ${esc(x.father_name || "-")}</div>
+              </div>
+            </td>
+            <td class="text-emerald-700 font-bold">${esc(x.roll_no)}</td>
+            <td>${esc(x.class_name)}</td>
+            <td class="text-emerald-600">PKR ${Number(x.total_paid).toLocaleString()}</td>
+            <td class="text-rose-600 font-bold">PKR ${Number(x.remaining_balance).toLocaleString()}</td>
+            <td class="text-right">
+              ${pWa ? `<a href="https://wa.me/${pWa}?text=${msg}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>Notify Father</a>` : "-"}
+            </td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="6" class="py-3 text-slate-400">No pending defaulters!</td></tr>`;
+
+        // Render Weekly / Upcoming Tests (Minimum 1 Week+)
+        const nowDt = new Date();
+        const todayIso = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, "0")}-${String(nowDt.getDate()).padStart(2, "0")}`;
+        const testsList = (d.todays_tests && d.todays_tests.length) ? d.todays_tests : (d.weekly_tests || []);
+        document.getElementById("dash-weekly-tests").innerHTML = testsList.map(t => {
+          const isToday = t.test_date === todayIso;
+          return `
+            <div class="p-3 rounded-xl border ${isToday ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200"} text-xs space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900">${esc(t.subject)} — ${esc(t.class_name)}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${isToday ? "bg-amber-600 text-white" : "bg-slate-900 text-white"}">${isToday ? "TODAY • " : ""}${esc(t.test_date)}</span>
+              </div>
+              <div class="text-slate-600 font-semibold"><i class="fa-regular fa-clock mr-1 text-amber-600"></i>${esc(t.start_time)} - ${esc(t.end_time)} • <i class="fa-solid fa-door-open mr-1 text-emerald-700"></i>${esc(t.room_no)}</div>
+              <div class="text-slate-500"><b>Syllabus:</b> ${esc(t.syllabus)}</div>
+            </div>`;
+        }).join("") || `<p class="text-xs text-slate-400">No tests scheduled for this week.</p>`;
+
+        // Render ALL Campus Events
+        document.getElementById("dash-all-events").innerHTML = (d.upcoming_events || []).map(ev => `
+          <div class="p-3 rounded-xl border bg-emerald-50/50 border-emerald-200 text-xs space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-950">${esc(ev.title)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-800 text-white font-bold">${esc(ev.event_date)} • ${esc(ev.event_time)}</span>
+            </div>
+            <div class="text-emerald-800 font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${esc(ev.venue)}</div>
+            <div class="text-slate-600">${esc(ev.description)}</div>
+          </div>`).join("") || `<p class="text-xs text-slate-400">No campus events found.</p>`;
+
+        if (CURRENT_USER.role !== "fee_collector") {
+          renderDashboardCharts(d);
+        }
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    function renderDashboardCharts(d) {
+      if (attChartInstance) attChartInstance.destroy();
+      if (feeChartInstance) feeChartInstance.destroy();
+
+      const labels = d.class_strength.map(c => c.class_name);
+      const attMap = Object.fromEntries(d.class_attendance.map(a => [a.class_name, a.percentage]));
+      attChartInstance = new Chart(document.getElementById("attChart"), {
+        type: "bar",
+        data: { labels, datasets: [{ label: "Attendance %", data: labels.map(l => attMap[l] || 0), backgroundColor: "#047857", borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      feeChartInstance = new Chart(document.getElementById("feeChart"), {
+        type: "doughnut",
+        data: { labels: ["Collected", "Balance"], datasets: [{ data: [d.fee_summary.collected, d.fee_summary.balance], backgroundColor: ["#10b981", "#f43f5e"] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // ==================== STUDENT PORTAL ====================
+    async function loadStudentPortal() {
+      try {
+        STUDENT_PORTAL_DATA = await apiFetch("/api/student-portal");
+        const s = STUDENT_PORTAL_DATA.student;
+        document.getElementById("sp-profile-banner").innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-full border-2 border-white overflow-hidden bg-white shrink-0 flex items-center justify-center">
+              ${s.photo_url ? `<img src="${esc(s.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-3xl text-emerald-700"></i>'}
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase">Roll No: ${esc(s.roll_no)}</span>
+              <h3 class="text-2xl font-extrabold mt-1">${esc(s.full_name)}</h3>
+              <p class="text-xs text-emerald-200">S/O ${esc(s.father_name)} • ${esc(s.class_name)} (${esc(s.section)}) • Phone: ${esc(s.phone)}</p>
+            </div>
+          </div>
+          <div class="text-right text-xs bg-white/10 p-3 rounded-2xl">
+            <div class="text-emerald-200">Portal Username: <strong class="text-white">${esc(s.portal_username || s.roll_no)}</strong></div>
+            <div class="text-emerald-200 mt-0.5">Session: <strong class="text-white">${esc(s.session)}</strong></div>
+          </div>`;
+
+        const totalDue = STUDENT_PORTAL_DATA.fees.reduce((a, f) => a + f.total_payable, 0);
+        const totalPaid = STUDENT_PORTAL_DATA.fees.reduce((a, f) => a + f.paid_amount, 0);
+        const bal = Math.max(0, totalDue - totalPaid);
+
+        document.getElementById("sp-kpis").innerHTML = `
+          <div class="bg-white rounded-2xl p-4 border shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Attendance Rate</div>
+            <div class="text-2xl font-black text-emerald-700 mt-1">${STUDENT_PORTAL_DATA.attendance_pct}%</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Total Fee Paid</div>
+            <div class="text-2xl font-black text-blue-700 mt-1">PKR ${Number(totalPaid).toLocaleString()}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Remaining Balance</div>
+            <div class="text-2xl font-black ${bal > 0 ? "text-rose-600" : "text-emerald-600"} mt-1">PKR ${Number(bal).toLocaleString()}</div>
+          </div>`;
+        filterStudentPortalView();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    function filterStudentPortalView() {
+      if (!STUDENT_PORTAL_DATA) return;
+      const q = (document.getElementById("sp-search-input").value || "").trim().toLowerCase();
+
+      const fees = STUDENT_PORTAL_DATA.fees.filter(f => !q || (f.month_title || "").toLowerCase().includes(q) || (f.status || "").toLowerCase().includes(q));
+      document.getElementById("sp-fees-list").innerHTML = fees.map(f => {
+        const rem = Math.max(0, f.total_payable - f.paid_amount);
+        return `
+          <div class="p-3 rounded-xl border bg-slate-50 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">${esc(f.month_title)}</div>
+              <div class="text-xs text-slate-500">Total: PKR ${Number(f.total_payable).toLocaleString()} • Paid: PKR ${Number(f.paid_amount).toLocaleString()} • Bal: <strong class="text-rose-600">PKR ${Number(rem).toLocaleString()}</strong></div>
+            </div>
+            <button onclick='open3PartChallanModal(${JSON.stringify(f).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold">Challan</button>
+          </div>`;
+      }).join("") || "<p class='text-xs text-slate-400'>No matching fee records.</p>";
+
+      const results = STUDENT_PORTAL_DATA.results.filter(r => !q || (r.exam_title || "").toLowerCase().includes(q) || JSON.stringify(r).toLowerCase().includes(q));
+      document.getElementById("sp-results-list").innerHTML = results.map(r => `
+        <div class="p-3 rounded-xl border bg-slate-50">
+          <div class="flex justify-between font-bold">
+            <span>${esc(r.exam_title)}</span>
+            <span class="text-emerald-700">${r.grand_obtained}/${r.grand_total} (${r.percentage}% • ${esc(r.grade)})</span>
+          </div>
+        </div>`).join("") || "<p class='text-xs text-slate-400'>No matching results.</p>";
+
+      document.getElementById("sp-att-list").innerHTML = STUDENT_PORTAL_DATA.attendance.map(a => `
+        <div class="flex justify-between p-2 rounded-lg bg-slate-50 border">
+          <span class="font-bold">${esc(a.att_date)}</span>
+          <span class="font-bold ${a.status === "Present" ? "text-emerald-700" : (a.status === "Absent" ? "text-rose-600" : "text-amber-600")}">${esc(a.status)}</span>
+        </div>`).join("") || "<p class='text-xs text-slate-400'>No attendance marked yet.</p>";
+
+      const tests = STUDENT_PORTAL_DATA.tests.filter(t => !q || t.subject.toLowerCase().includes(q) || t.syllabus.toLowerCase().includes(q) || t.class_name.toLowerCase().includes(q));
+      const events = STUDENT_PORTAL_DATA.events.filter(e => !q || e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q));
+      document.getElementById("sp-tests-events").innerHTML =
+        (tests.map(t => `<div class="p-2.5 rounded-lg border bg-amber-50/50"><strong>TEST: ${esc(t.subject)} (${esc(t.test_date)})</strong><div>${esc(t.start_time)} - ${esc(t.end_time)} • ${esc(t.room_no)} • ${esc(t.syllabus)}</div></div>`).join("") +
+        events.map(e => `<div class="p-2.5 rounded-lg border bg-emerald-50/50"><strong>EVENT: ${esc(e.title)} (${esc(e.event_date)})</strong><div>${esc(e.venue)} • ${esc(e.description)}</div></div>`).join("")) ||
+        "<p class='text-xs text-slate-400'>No matching tests or events.</p>";
+    }
+
+    // ==================== ADMISSIONS ====================
+    function recalcAdmissionTotals() {
+      const total = parseFloat(document.getElementById("adm-tuition").value || 0);
+      const other = parseFloat(document.getElementById("adm-other-amt").value || 0);
+      document.getElementById("adm-live-summary").textContent = `Total Course Package: PKR ${(total + other).toLocaleString()}`;
+    }
+
+    document.getElementById("admission-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/students", {
+          method: "POST",
+          body: JSON.stringify({
+            roll_no: document.getElementById("adm-roll").value,
+            full_name: document.getElementById("adm-name").value,
+            father_name: document.getElementById("adm-father").value,
+            class_name: document.getElementById("adm-class").value,
+            section: document.getElementById("adm-section").value,
+            phone: document.getElementById("adm-phone").value,
+            parent_whatsapp: document.getElementById("adm-whatsapp").value,
+            student_whatsapp: document.getElementById("adm-student-whatsapp").value,
+            email: document.getElementById("adm-email").value,
+            admission_date: document.getElementById("adm-date").value,
+            address: document.getElementById("adm-address").value,
+            portal_username: document.getElementById("adm-portal-user").value,
+            portal_password: document.getElementById("adm-portal-pass").value,
+            tuition_fee: document.getElementById("adm-tuition").value,
+            other_charges_label: document.getElementById("adm-other-label").value || "Lab & Registration",
+            other_charges: document.getElementById("adm-other-amt").value,
+            paid_now: document.getElementById("adm-paid").value,
+            photo_url: document.getElementById("adm-photo-url").value
+          })
+        });
+        showToast(res.message);
+        e.target.reset();
+        clearPhoto("adm-photo-preview", "adm-photo-fallback", "adm-photo-url");
+        document.getElementById("adm-section").value = "A";
+        document.getElementById("adm-other-label").value = "Lab & Registration";
+        document.getElementById("adm-portal-pass").value = "student123";
+        navigate("students");
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    // ==================== FEES & 3-PART CHALLAN ====================
+    function setFeeStatusFilter(st) {
+      CURRENT_FEE_STATUS = st;
+      loadFees();
+    }
+
+    function showFeeWhatsAppBanner(text, fatherUrl, studentUrl, apiSent) {
+      const banner = document.getElementById("fee-whatsapp-banner");
+      document.getElementById("fee-wa-banner-text").textContent = apiSent
+        ? `${text} (Auto-sent via WhatsApp API Gateway! You can also send manually below.)`
+        : `${text} Click below to send instant WhatsApp message to Father or Student.`;
+      const fBtn = document.getElementById("fee-wa-father-btn");
+      const sBtn = document.getElementById("fee-wa-student-btn");
+      fBtn.href = fatherUrl || "#";
+      fBtn.classList.toggle("hidden", !fatherUrl);
+      sBtn.href = studentUrl || "#";
+      sBtn.classList.toggle("hidden", !studentUrl);
+      banner.classList.remove("hidden");
+    }
+
+    async function loadFees() {
+      try {
+        const q = (document.getElementById("fee-search-input")?.value || "").trim();
+        const data = await apiFetch(`/api/fees?status=${encodeURIComponent(CURRENT_FEE_STATUS)}&q=${encodeURIComponent(q)}`);
+        const rows = data.records || [];
+        ALL_FEES_CACHE = rows;
+        const canCollect = ["super_admin", "principal", "office", "fee_collector"].includes(CURRENT_USER.role);
+
+        document.getElementById("fees-table-body").innerHTML = rows.map(f => {
+          const rem = Math.max(0, f.total_payable - f.paid_amount);
+          const pWa = (f.parent_whatsapp || "").replace(/\D/g, "");
+          const sWa = (f.student_whatsapp || f.phone || "").replace(/\D/g, "");
+          const collegeName = CURRENT_COLLEGE.college_name || "College";
+          const msg = rem > 0
+            ? encodeURIComponent(`Assalam-o-Alaikum! ${collegeName} Fee Reminder for ${f.full_name} (Roll: ${f.roll_no}). Total: PKR ${f.total_payable}, Paid: PKR ${f.paid_amount}, Remaining Fee Balance: PKR ${rem}. Please submit at your earliest.`)
+            : encodeURIComponent(`Assalam-o-Alaikum! ${collegeName} Fee PAID Confirmation for ${f.full_name} (Roll: ${f.roll_no}). ${f.month_title} of PKR ${f.paid_amount} is PAID. Receipt: ${f.receipt_no || "Verified"}.`);
+
+          return `
+            <tr>
+              <td class="px-4 py-3 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full border overflow-hidden bg-white shrink-0 flex items-center justify-center">
+                  ${f.photo_url ? `<img src="${esc(f.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-slate-400"></i>'}
+                </div>
+                <div><strong>${esc(f.full_name)}</strong><div class="text-xs text-emerald-800 font-bold">Roll: ${esc(f.roll_no)}</div></div>
+              </td>
+              <td>${esc(f.month_title)}</td>
+              <td>PKR ${Number(f.total_payable).toLocaleString()}</td>
+              <td>Paid: PKR ${Number(f.paid_amount).toLocaleString()}<div class="text-rose-600 font-bold">Bal: PKR ${Number(rem).toLocaleString()}</div></td>
+              <td><span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase ${f.status === "paid" ? "bg-emerald-100 text-emerald-800" : (f.status === "partial" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800")}">${esc(f.status)}</span></td>
+              <td class="px-4 text-right space-x-1 whitespace-nowrap">
+                ${canCollect && rem > 0 ? `<button onclick="openCollectFeeModal(${f.id})" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow"><i class="fa-solid fa-coins mr-1"></i>Collect Fee</button>` : ""}
+                <button onclick="open3PartChallanModalById(${f.id})" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold shadow"><i class="fa-solid fa-print mr-1"></i>3-Part Challan</button>
+                ${canCollect && pWa ? `<a href="https://wa.me/${pWa}?text=${msg}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-300"><i class="fa-brands fa-whatsapp mr-1"></i>Father</a>` : ""}
+                ${canCollect && sWa ? `<a href="https://wa.me/${sWa}?text=${msg}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold border border-teal-300"><i class="fa-brands fa-whatsapp mr-1"></i>Student</a>` : ""}
+              </td>
+            </tr>`;
+        }).join("") || `<tr><td colspan="6" class="p-6 text-center text-slate-400">No fee records found.</td></tr>`;
+
+        const logs = data.payment_logs || [];
+        document.getElementById("fee-logs-body").innerHTML = logs.map(l => `
+          <tr>
+            <td class="py-2 font-mono font-bold text-emerald-800">${esc(l.receipt_no)}</td>
+            <td><strong>${esc(l.full_name)}</strong> (${esc(l.roll_no)})</td>
+            <td>${esc(l.month_title)}</td>
+            <td class="font-bold text-emerald-700">PKR ${Number(l.amount_paid).toLocaleString()}</td>
+            <td>${esc(l.payment_date)}</td>
+            <td>${esc(l.collected_by)}</td>
+          </tr>`).join("") || `<tr><td colspan="6" class="py-3 text-center text-slate-400">No payment logs yet.</td></tr>`;
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    function openCollectFeeModal(feeId) {
+      const f = ALL_FEES_CACHE.find(x => x.id === feeId);
+      if (!f) return;
+      const rem = Math.max(0, f.total_payable - f.paid_amount);
+      document.getElementById("cf-fee-id").value = f.id;
+      document.getElementById("cf-amount").value = rem;
+      document.getElementById("cf-fine-enable").checked = !!f.fine_enabled;
+      document.getElementById("cf-fine-pct").value = f.fine_percent || 5;
+      document.getElementById("cf-fine-reason").value = f.fine_reason || "";
+      document.getElementById("cf-note").value = "";
+      document.getElementById("cf-student-info").innerHTML = `<strong>${esc(f.full_name)}</strong> (Roll: ${esc(f.roll_no)})<br/>Total: PKR ${Number(f.total_payable).toLocaleString()} | Paid: PKR ${Number(f.paid_amount).toLocaleString()} | Remaining: <strong class="text-rose-700">PKR ${Number(rem).toLocaleString()}</strong>`;
+      openModal("collect-fee-modal");
+    }
+
+    document.getElementById("collect-fee-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feeId = document.getElementById("cf-fee-id").value;
+      try {
+        const res = await apiFetch(`/api/fees/collect/${feeId}`, {
+          method: "POST",
+          body: JSON.stringify({
+            pay_amount: document.getElementById("cf-amount").value,
+            fine_enabled: document.getElementById("cf-fine-enable").checked,
+            fine_percent: document.getElementById("cf-fine-pct").value,
+            fine_reason: document.getElementById("cf-fine-reason").value,
+            note: document.getElementById("cf-note").value
+          })
+        });
+        showToast(res.message);
+        closeModal("collect-fee-modal");
+        showFeeWhatsAppBanner(`Paid receipt ${res.receipt_no} for ${res.student_name || "Student"}.`, res.paid_whatsapp_link, res.student_whatsapp_link, res.whatsapp_api_sent);
+        loadFees();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function openCreateVoucherModal() {
+      try {
+        const students = await apiFetch("/api/students/lookup");
+        document.getElementById("cv-student").innerHTML = students.map(s => `<option value="${s.id}">${esc(s.roll_no)} - ${esc(s.full_name)} (${esc(s.class_name)})</option>`).join("");
+        openModal("create-voucher-modal");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    document.getElementById("create-voucher-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/fees", {
+          method: "POST",
+          body: JSON.stringify({
+            student_id: document.getElementById("cv-student").value,
+            month_title: document.getElementById("cv-title").value,
+            tuition_amount: document.getElementById("cv-tuition").value,
+            other_charges: document.getElementById("cv-other").value,
+            paid_now: document.getElementById("cv-paid").value || 0,
+            due_date: document.getElementById("cv-due").value
+          })
+        });
+        showToast(res.message);
+        closeModal("create-voucher-modal");
+        showFeeWhatsAppBanner(res.message, res.demand_whatsapp_link, res.student_whatsapp_link, res.whatsapp_api_sent);
+        loadFees();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    function open3PartChallanModalById(id) {
+      const f = ALL_FEES_CACHE.find(x => x.id === id);
+      if (f) open3PartChallanModal(f);
+    }
+
+    function open3PartChallanModal(f) {
+      const rem = Math.max(0, f.total_payable - f.paid_amount);
+      const collegeName = CURRENT_COLLEGE.college_name || "Punjab College of Sciences";
+      const campus = CURRENT_COLLEGE.campus_location || "Main Campus";
+      const place = CURRENT_COLLEGE.campus_place || "";
+      const fullLoc = place ? `${campus} • ${place}` : campus;
+      const bank = CURRENT_COLLEGE.bank_name || "Habib Bank Limited (HBL)";
+      const acc = CURRENT_COLLEGE.bank_account_no || "00427901234503";
+      const logoUrl = CURRENT_COLLEGE.college_logo_url || "https://cdn-icons-png.flaticon.com/512/2997/2997295.png";
+
+      const singleCopy = (copyTitle) => `
+        <div class="border-2 border-black p-3 flex-1 flex flex-col justify-between relative bg-white min-w-[230px]">
+          <div style="position: absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0.07; pointer-events:none;">
+            <img src="${esc(logoUrl)}" style="width:130px; filter:grayscale(100%);">
+          </div>
+          <div class="text-center border-b pb-2 mb-2 relative z-10">
+            <h2 class="font-extrabold text-xs uppercase">${esc(collegeName)}</h2>
+            <p class="text-[9px] text-slate-600">${esc(fullLoc)}</p>
+            <p class="text-[8px] font-mono text-slate-500">${esc(bank)} • A/C: ${esc(acc)}</p>
+            <p class="font-bold text-[9px] mt-1 bg-slate-200 py-0.5">${copyTitle}</p>
+          </div>
+          <div class="space-y-1 relative z-10 text-[9px]">
+            <div><b>Challan No:</b> CHN-${f.id}-2026</div>
+            <div><b>Title:</b> ${esc(f.month_title)}</div>
+            <div><b>Roll No:</b> ${esc(f.roll_no)}</div>
+            <div><b>Student:</b> ${esc(f.full_name)}</div>
+            <div><b>Father:</b> ${esc(f.father_name || "-")}</div>
+            <div><b>Class:</b> ${esc(f.class_name)}</div>
+            <div><b>Due Date:</b> ${esc(f.due_date || "-")}</div>
+            <hr class="my-1"/>
+            <div class="flex justify-between"><span>Course / Tuition Fee:</span><b>PKR ${Number(f.tuition_amount).toLocaleString()}</b></div>
+            <div class="flex justify-between"><span>Other Charges:</span><b>PKR ${Number(f.other_charges).toLocaleString()}</b></div>
+            ${f.fine_enabled ? `<div class="flex justify-between text-rose-600"><span>Fine (${f.fine_percent}%):</span><b>PKR ${Number(f.fine_amount).toLocaleString()}</b></div>` : ""}
+            <div class="flex justify-between border-t border-black pt-1 font-bold"><span>Total Payable:</span><span>PKR ${Number(f.total_payable).toLocaleString()}</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Paid:</span><b>PKR ${Number(f.paid_amount).toLocaleString()}</b></div>
+            <div class="flex justify-between text-rose-700 font-extrabold"><span>Balance:</span><b>PKR ${Number(rem).toLocaleString()}</b></div>
+            ${f.receipt_no ? `<div class="text-[8px] text-slate-500">Last Receipt: ${esc(f.receipt_no)}</div>` : ""}
+          </div>
+          <div class="mt-6 flex justify-between text-[8px] relative z-10">
+            <span>Bank Officer Stamp</span>
+            <span>Accounts Officer</span>
+          </div>
+        </div>`;
+
+      document.getElementById("printable-3part-challan").innerHTML =
+        singleCopy("BANK COPY") + singleCopy("COLLEGE COPY") + singleCopy("STUDENT COPY");
+      openModal("voucher-modal");
+    }
+
+    // ==================== TEACHERS & LECTURES ====================
+    async function loadMyLectures() {
+      const card = document.getElementById("my-lectures-card");
+      if (CURRENT_USER.role !== "teacher") {
+        card.classList.add("hidden");
+        return;
+      }
+      try {
+        const res = await apiFetch("/api/teachers/my-lectures");
+        if (!res.teacher) { card.classList.add("hidden"); return; }
+        card.classList.remove("hidden");
+        document.getElementById("my-lec-title").textContent = `${res.teacher.full_name} — Assigned Lectures`;
+        document.getElementById("my-lec-day").textContent = `Today: ${res.today_day} (${res.current_time})`;
+        document.getElementById("my-lectures-grid").innerHTML = (res.timetable || []).map(s => `
+          <div class="p-3.5 rounded-xl border ${s.is_current ? "bg-amber-100 border-amber-400" : (s.is_today ? "bg-emerald-50 border-emerald-300" : "bg-white border-slate-200")} text-xs">
+            <div class="flex justify-between items-center font-extrabold">
+              <span class="text-emerald-900">${esc(s.day_of_week)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white">${esc(s.room_no)}</span>
+            </div>
+            <div class="mt-1 font-bold text-slate-800">${esc(s.start_time)} - ${esc(s.end_time)}</div>
+            <div class="text-emerald-800 font-bold mt-0.5">${esc(s.subject)} • ${esc(s.class_name)}</div>
+            ${s.is_current ? '<div class="mt-1 text-[10px] font-extrabold text-amber-800 uppercase">● Live Lecture Now</div>' : ""}
+          </div>`).join("") || `<div class="text-white text-xs">No lecture slots assigned yet.</div>`;
+      } catch {}
+    }
+
+    async function loadTeachers() {
+      try {
+        await loadMyLectures();
+        ALL_TEACHERS_CACHE = await apiFetch("/api/teachers");
+        const canEdit = ["super_admin", "principal", "office", "clerk"].includes(CURRENT_USER.role);
+
+        document.getElementById("teachers-grid").innerHTML = ALL_TEACHERS_CACHE.map(t => `
+          <div class="bg-white rounded-2xl p-5 border shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-full overflow-hidden bg-teal-50 border-2 border-teal-600 shrink-0 flex items-center justify-center">
+                  ${t.photo_url ? `<img src="${esc(t.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-chalkboard-user text-teal-600 text-xl"></i>'}
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-slate-900">${esc(t.full_name)}</h4>
+                  <p class="text-xs text-slate-500">${esc(t.qualification)} • ${esc(t.main_subject)}</p>
+                  <p class="text-[11px] font-bold text-emerald-700">Emp Code: ${esc(t.emp_code)} (${esc(t.department)})</p>
+                </div>
+              </div>
+              ${canEdit ? `
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openTeacherModal(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs" title="Edit Teacher, Photo & Lectures"><i class="fa-solid fa-pen mr-1"></i>Edit / Lectures</button>
+                  <button onclick="deleteTeacher(${t.id})" class="p-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold" title="Remove Teacher"><i class="fa-solid fa-trash"></i></button>
+                </div>` : ""}
+            </div>
+            <div class="text-xs text-slate-600 flex flex-wrap gap-3">
+              <span><i class="fa-solid fa-phone mr-1 text-emerald-700"></i>${esc(t.phone)}</span>
+              <span><i class="fa-solid fa-location-dot mr-1 text-emerald-700"></i>${esc(t.address || "Campus Staff Block")}</span>
+              <span><i class="fa-solid fa-calendar-check mr-1 text-emerald-700"></i>${(t.timetable || []).length} Lectures/Wk</span>
+            </div>
+          </div>`).join("");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function searchTeacherLive() {
+      const q = document.getElementById("teacher-live-search").value.trim();
+      const box = document.getElementById("teacher-live-results");
+      if (!q) { box.classList.add("hidden"); return; }
+      try {
+        const res = await apiFetch(`/api/teachers/search?q=${encodeURIComponent(q)}`);
+        box.classList.remove("hidden");
+        if (!res.length) {
+          box.innerHTML = `<div class="p-4 rounded-2xl bg-white border text-sm text-slate-500">No teacher matching "${esc(q)}" found.</div>`;
+          return;
+        }
+        box.innerHTML = res.map(item => `
+          <div class="bg-gradient-to-r from-emerald-50 to-white rounded-2xl p-5 border-2 border-emerald-300 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full overflow-hidden bg-white border shrink-0 flex items-center justify-center">
+                  ${item.teacher.photo_url ? `<img src="${esc(item.teacher.photo_url)}" class="w-full h-full object-cover" />` : '<i class="fa-solid fa-chalkboard-user text-teal-600"></i>'}
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-slate-900 text-base">${esc(item.teacher.full_name)} (${esc(item.teacher.main_subject)})</h4>
+                  <p class="text-xs text-slate-500">${esc(item.today_day)} • Current Time: ${esc(item.current_time)}</p>
+                </div>
+              </div>
+              ${item.current_slot
+                ? `<span class="px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-extrabold animate-pulse">LIVE NOW: ${esc(item.current_slot.room_no)} • ${esc(item.current_slot.subject)} (${esc(item.current_slot.class_name)})</span>`
+                : `<span class="px-3.5 py-1.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">Currently Free / No Lecture</span>`}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+              ${item.today_timetable.map(s => `
+                <div class="p-3 rounded-xl border ${s.is_current ? "bg-emerald-100 border-emerald-500 font-bold" : "bg-white border-slate-200"} text-xs">
+                  <div>${esc(s.start_time)} - ${esc(s.end_time)}</div>
+                  <div class="text-emerald-900 font-bold mt-0.5">${esc(s.subject)} (${esc(s.class_name)})</div>
+                  <div class="mt-1 inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-bold">${esc(s.room_no)}</div>
+                </div>`).join("")}
+            </div>
+          </div>`).join("");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function openTeacherModal(id) {
+      const container = document.getElementById("timetable-slots-container");
+      container.innerHTML = "";
+      if (id) {
+        const t = await apiFetch(`/api/teachers/${id}`);
+        document.getElementById("teacher-modal-title").textContent = `Edit Teacher: ${t.emp_code}`;
+        document.getElementById("tch-id").value = t.id;
+        document.getElementById("tch-code").value = t.emp_code;
+        document.getElementById("tch-name").value = t.full_name;
+        document.getElementById("tch-qual").value = t.qualification || "";
+        document.getElementById("tch-dept").value = t.department || "";
+        document.getElementById("tch-sub").value = t.main_subject || "";
+        document.getElementById("tch-phone").value = t.phone || "";
+        document.getElementById("tch-email").value = t.email || "";
+        document.getElementById("tch-salary").value = t.salary || 0;
+        document.getElementById("tch-address").value = t.address || "";
+        document.getElementById("tch-photo-url").value = t.photo_url || "";
+        previewDirectUrl(t.photo_url || "", "tch-photo-preview", "tch-photo-fallback");
+        document.getElementById("tch-pass").value = "";
+        (t.timetable || []).forEach(slot => addTimetableSlotRow(slot));
+      } else {
+        document.getElementById("teacher-modal-title").textContent = "Add New Teacher & Assign Lectures";
+        document.getElementById("teacher-form").reset();
+        document.getElementById("tch-id").value = "";
+        clearPhoto("tch-photo-preview", "tch-photo-fallback", "tch-photo-url");
+        addTimetableSlotRow({ day_of_week: "Monday", start_time: "08:30", end_time: "09:30", subject: "", class_name: "11th FSc Pre-Medical", room_no: "Room 101" });
+      }
+      openModal("teacher-modal");
+    }
+
+    function addTimetableSlotRow(slot = {}) {
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const row = document.createElement("div");
+      row.className = "tt-slot-row grid grid-cols-2 md:grid-cols-6 gap-2 items-center bg-white p-2 rounded-xl border text-xs";
+      row.innerHTML = `
+        <select class="tt-day px-2 py-1.5 rounded-lg border bg-white">${days.map(d => `<option value="${d}" ${slot.day_of_week === d ? "selected" : ""}>${d}</option>`).join("")}</select>
+        <input type="time" value="${esc(slot.start_time || "08:30")}" class="tt-start px-2 py-1.5 rounded-lg border" />
+        <input type="time" value="${esc(slot.end_time || "09:30")}" class="tt-end px-2 py-1.5 rounded-lg border" />
+        <input placeholder="Subject" value="${esc(slot.subject || "")}" class="tt-sub px-2 py-1.5 rounded-lg border" />
+        <input placeholder="Class" value="${esc(slot.class_name || "11th FSc Pre-Medical")}" class="tt-cls px-2 py-1.5 rounded-lg border" />
+        <div class="flex items-center gap-1">
+          <input placeholder="Room" value="${esc(slot.room_no || "Room 101")}" class="tt-room px-2 py-1.5 rounded-lg border w-20" />
+          <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-rose-600 font-bold p-1"><i class="fa-solid fa-trash"></i></button>
+        </div>`;
+      document.getElementById("timetable-slots-container").appendChild(row);
+    }
+
+    document.getElementById("teacher-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("tch-id").value;
+      const timetable = Array.from(document.querySelectorAll(".tt-slot-row")).map(r => ({
+        day_of_week: r.querySelector(".tt-day").value,
+        start_time: r.querySelector(".tt-start").value,
+        end_time: r.querySelector(".tt-end").value,
+        subject: r.querySelector(".tt-sub").value,
+        class_name: r.querySelector(".tt-cls").value,
+        room_no: r.querySelector(".tt-room").value,
+      }));
+      try {
+        const res = await apiFetch(id ? `/api/teachers/${id}` : "/api/teachers", {
+          method: id ? "PUT" : "POST",
+          body: JSON.stringify({
+            emp_code: document.getElementById("tch-code").value,
+            full_name: document.getElementById("tch-name").value,
+            qualification: document.getElementById("tch-qual").value,
+            department: document.getElementById("tch-dept").value,
+            main_subject: document.getElementById("tch-sub").value,
+            phone: document.getElementById("tch-phone").value,
+            email: document.getElementById("tch-email").value,
+            salary: document.getElementById("tch-salary").value || 0,
+            address: document.getElementById("tch-address").value,
+            photo_url: document.getElementById("tch-photo-url").value,
+            password: document.getElementById("tch-pass").value,
+            timetable,
+          }),
+        });
+        showToast(res.message);
+        closeModal("teacher-modal");
+        loadTeachers();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function deleteTeacher(id) {
+      if (!confirm("Are you sure you want to remove this teacher and their timetable?")) return;
+      try {
+        const res = await apiFetch(`/api/teachers/${id}`, { method: "DELETE" });
+        showToast(res.message);
+        loadTeachers();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== STUDENTS DIRECTORY (VIEW / EDIT ALL ADMISSION DATA / DELETE) ====================
+    async function loadStudents() {
+      try {
+        const q = document.getElementById("student-search-input").value.trim();
+        const cls = document.getElementById("student-class-filter").value.trim();
+        const rows = await apiFetch(`/api/students?q=${encodeURIComponent(q)}&class_name=${encodeURIComponent(cls)}`);
+        ALL_STUDENTS_CACHE = rows;
+        const canEdit = ["super_admin", "principal", "office"].includes(CURRENT_USER.role);
+
+        document.getElementById("students-table-body").innerHTML = rows.map(s => `
+          <tr>
+            <td class="px-4 py-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full overflow-hidden bg-white border shrink-0 flex items-center justify-center">
+                ${s.photo_url ? `<img src="${esc(s.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-slate-400 text-xs"></i>'}
+              </div>
+              <span class="font-bold text-emerald-800">${esc(s.roll_no)}</span>
+            </td>
+            <td><strong>${esc(s.full_name)}</strong><div class="text-xs text-slate-400">S/O ${esc(s.father_name)} • ${esc(s.phone)}</div></td>
+            <td>${esc(s.class_name)} (${esc(s.section)})</td>
+            <td class="text-xs font-mono"><div>U: <strong>${esc(s.portal_username || s.roll_no)}</strong></div><div>P: ${esc(s.portal_password || "student123")}</div></td>
+            <td>PKR ${Number(s.tuition_fee).toLocaleString()}</td>
+            <td class="px-4 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="viewStudentProfile(${s.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs" title="View Complete Profile"><i class="fa-solid fa-eye mr-1"></i>View</button>
+              ${canEdit ? `
+                <button type="button" onclick="openEditStudentModal(${s.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs" title="Edit All Admission Data & Photo"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+                <button type="button" onclick="deleteStudent(${s.id})" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold" title="Remove Student"><i class="fa-solid fa-trash"></i></button>
+              ` : ""}
+            </td>
+          </tr>`).join("") || `<tr><td colspan="6" class="p-6 text-center text-slate-400">No students found.</td></tr>`;
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function viewStudentProfile(id) {
+      try {
+        const d = await apiFetch(`/api/students/${id}`);
+        const s = d.student || {};
+        const fees = d.fees || [];
+        const results = d.results || [];
+        const attendance = d.attendance || [];
+        const pkgTotal = Number(s.tuition_fee || 0) + Number(s.other_charges || 0);
+
+        document.getElementById("view-student-content").innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-emerald-700 bg-white flex items-center justify-center shrink-0 shadow">
+              ${s.photo_url ? `<img src="${esc(s.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-4xl text-emerald-400"></i>'}
+            </div>
+            <div class="space-y-1 flex-1 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h4 class="text-lg font-extrabold text-slate-900">${esc(s.full_name || "-")}</h4>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-800 text-white text-xs font-bold">${esc(s.roll_no || "-")}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border text-xs font-bold uppercase text-emerald-800">${esc(s.status || "active")}</span>
+              </div>
+              <p class="text-xs text-slate-600">S/O <strong>${esc(s.father_name || "-")}</strong> • ${esc(s.class_name || "-")} (Section ${esc(s.section || "A")}) • Session: ${esc(s.session || "-")}</p>
+              <p class="text-xs text-slate-600">Admission Date: <strong>${esc(s.admission_date || "-")}</strong> • Attendance: <strong class="text-emerald-800">${d.attendance_pct ?? 0}%</strong></p>
+              <p class="text-xs text-purple-800 font-bold">Portal Login: ${esc(s.portal_username || s.roll_no || "-")} / ${esc(s.portal_password || "student123")}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl border bg-slate-50 space-y-1">
+              <div class="font-extrabold text-slate-700 uppercase text-[11px] mb-1">Contact &amp; Address</div>
+              <div><b>Student Phone:</b> ${esc(s.phone || "-")}</div>
+              <div><b>Father WhatsApp:</b> ${esc(s.parent_whatsapp || "-")}</div>
+              <div><b>Student WhatsApp:</b> ${esc(s.student_whatsapp || "-")}</div>
+              <div><b>Email:</b> ${esc(s.email || "-")}</div>
+              <div><b>Address:</b> ${esc(s.address || "-")}</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-slate-50 space-y-1">
+              <div class="font-extrabold text-slate-700 uppercase text-[11px] mb-1">Admission Fee Package</div>
+              <div><b>Course / Tuition Fee:</b> PKR ${Number(s.tuition_fee || 0).toLocaleString()}</div>
+              <div><b>${esc(s.other_charges_label || "Other Charges")}:</b> PKR ${Number(s.other_charges || 0).toLocaleString()}</div>
+              <div class="pt-1 border-t font-bold text-emerald-800"><b>Total Admission Package:</b> PKR ${pkgTotal.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-800 mb-2">Fee Records &amp; Challans (${fees.length})</h5>
+            <div class="space-y-1.5">
+              ${fees.map(f => {
+                const rem = Math.max(0, Number(f.total_payable || 0) - Number(f.paid_amount || 0));
+                return `<div class="p-2.5 rounded-xl border bg-slate-50 flex flex-wrap justify-between gap-2 text-xs">
+                  <span class="font-bold">${esc(f.month_title || "Fee")}</span>
+                  <span>Total: PKR ${Number(f.total_payable || 0).toLocaleString()} | Paid: PKR ${Number(f.paid_amount || 0).toLocaleString()} | Bal: <strong class="text-rose-600">PKR ${rem.toLocaleString()}</strong> | <strong class="uppercase">${esc(f.status || "unpaid")}</strong></span>
+                </div>`;
+              }).join("") || "<p class='text-xs text-slate-400'>No fee records found.</p>"}
+            </div>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-800 mb-2">Exam Results (${results.length})</h5>
+            <div class="space-y-1.5">
+              ${results.map(r => `<div class="p-2.5 rounded-xl border bg-slate-50 flex justify-between text-xs"><span>${esc(r.exam_title || "Exam")}</span><strong>${r.grand_obtained}/${r.grand_total} (${r.percentage}% • Grade ${esc(r.grade || "-")})</strong></div>`).join("") || "<p class='text-xs text-slate-400'>No exam results yet.</p>"}
+            </div>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-800 mb-2">Recent Attendance (${attendance.length} records)</h5>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              ${attendance.slice(0, 12).map(a => `<div class="p-2 rounded-lg border bg-slate-50 flex justify-between text-[11px]"><span>${esc(a.att_date)}</span><strong class="${a.status === "Present" ? "text-emerald-700" : (a.status === "Absent" ? "text-rose-600" : "text-amber-600")}">${esc(a.status)}</strong></div>`).join("") || "<p class='text-xs text-slate-400 col-span-4'>No attendance marked yet.</p>"}
+            </div>
+          </div>`;
+        openModal("view-student-modal");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function openEditStudentModal(id) {
+      try {
+        const d = await apiFetch(`/api/students/${id}`);
+        const s = d.student || ALL_STUDENTS_CACHE.find(x => x.id === id);
+        if (!s) return showToast("Student not found.", "error");
+
+        document.getElementById("es-id").value = s.id;
+        document.getElementById("es-roll").value = s.roll_no || "";
+        document.getElementById("es-name").value = s.full_name || "";
+        document.getElementById("es-father").value = s.father_name || "";
+        document.getElementById("es-class").value = s.class_name || "";
+        document.getElementById("es-section").value = s.section || "A";
+        document.getElementById("es-session").value = s.session || "2025-2026";
+        document.getElementById("es-phone").value = s.phone || "";
+        document.getElementById("es-whatsapp").value = s.parent_whatsapp || "";
+        document.getElementById("es-student-whatsapp").value = s.student_whatsapp || "";
+        document.getElementById("es-email").value = s.email || "";
+        document.getElementById("es-admission-date").value = s.admission_date || "";
+        document.getElementById("es-status").value = s.status || "active";
+        document.getElementById("es-portal-user").value = s.portal_username || s.roll_no || "";
+        document.getElementById("es-portal-pass").value = s.portal_password || "student123";
+        document.getElementById("es-address").value = s.address || "";
+        document.getElementById("es-tuition").value = s.tuition_fee ?? 0;
+        document.getElementById("es-other-label").value = s.other_charges_label || "Lab & Registration";
+        document.getElementById("es-other-amt").value = s.other_charges ?? 0;
+        document.getElementById("es-photo-url").value = s.photo_url || "";
+        previewDirectUrl(s.photo_url || "", "es-photo-preview", "es-photo-fallback");
+        openModal("edit-student-modal");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    document.getElementById("edit-student-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("es-id").value;
+      try {
+        const res = await apiFetch(`/api/students/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            roll_no: document.getElementById("es-roll").value,
+            full_name: document.getElementById("es-name").value,
+            father_name: document.getElementById("es-father").value,
+            class_name: document.getElementById("es-class").value,
+            section: document.getElementById("es-section").value,
+            session: document.getElementById("es-session").value,
+            phone: document.getElementById("es-phone").value,
+            parent_whatsapp: document.getElementById("es-whatsapp").value,
+            student_whatsapp: document.getElementById("es-student-whatsapp").value,
+            email: document.getElementById("es-email").value,
+            admission_date: document.getElementById("es-admission-date").value,
+            status: document.getElementById("es-status").value,
+            portal_username: document.getElementById("es-portal-user").value,
+            portal_password: document.getElementById("es-portal-pass").value,
+            address: document.getElementById("es-address").value,
+            tuition_fee: document.getElementById("es-tuition").value,
+            other_charges_label: document.getElementById("es-other-label").value,
+            other_charges: document.getElementById("es-other-amt").value,
+            photo_url: document.getElementById("es-photo-url").value,
+          })
+        });
+        showToast(res.message);
+        closeModal("edit-student-modal");
+        loadStudents();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function deleteStudent(id) {
+      if (!confirm("Are you sure you want to permanently remove this student from the directory?")) return;
+      try {
+        const res = await apiFetch(`/api/students/${id}`, { method: "DELETE" });
+        showToast(res.message);
+        loadStudents();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== ATTENDANCE ====================
+    async function initAttendancePage() {
+      const dateInput = document.getElementById("att-date");
+      if (!dateInput.value) {
+        const now = new Date();
+        dateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+      try {
+        const rows = await apiFetch("/api/students/lookup");
+        const classes = [...new Set(rows.map(r => r.class_name))];
+        document.getElementById("att-class").innerHTML = classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        loadClassAttendance();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function loadClassAttendance() {
+      const cls = document.getElementById("att-class").value;
+      const attDate = document.getElementById("att-date").value;
+      if (!cls) return;
+      try {
+        const data = await apiFetch(`/api/attendance?class_name=${encodeURIComponent(cls)}&att_date=${encodeURIComponent(attDate)}`);
+        const locked = !!data.is_locked;
+        document.getElementById("att-lock-banner").classList.toggle("hidden", !locked);
+        const saveBtn = document.getElementById("btn-save-att");
+        saveBtn.disabled = locked;
+        saveBtn.innerHTML = locked
+          ? `<i class="fa-solid fa-lock mr-1.5"></i>Attendance Locked for ${esc(attDate)}`
+          : `<i class="fa-solid fa-save mr-1.5"></i>Save Attendance`;
+
+        document.getElementById("att-tbody").innerHTML = data.records.map(r => `
+          <tr class="att-row" data-sid="${r.student_id}">
+            <td class="px-4 py-3 flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full overflow-hidden bg-white border shrink-0 flex items-center justify-center">
+                ${r.photo_url ? `<img src="${esc(r.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-xs text-slate-400"></i>'}
+              </div>
+              <strong>${esc(r.full_name)}</strong>
+            </td>
+            <td class="font-bold text-emerald-800">${esc(r.roll_no)}</td>
+            <td>
+              <div class="flex gap-4 font-bold text-xs ${locked ? "opacity-60" : ""}">
+                <label><input ${locked ? "disabled" : ""} type="radio" name="att-${r.student_id}" value="Present" ${r.status === "Present" ? "checked" : ""} class="accent-emerald-600" /> Present</label>
+                <label><input ${locked ? "disabled" : ""} type="radio" name="att-${r.student_id}" value="Absent" ${r.status === "Absent" ? "checked" : ""} class="accent-rose-600" /> Absent</label>
+                <label><input ${locked ? "disabled" : ""} type="radio" name="att-${r.student_id}" value="Leave" ${r.status === "Leave" ? "checked" : ""} class="accent-amber-600" /> Leave</label>
+              </div>
+            </td>
+          </tr>`).join("");
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function submitAttendance() {
+      const cls = document.getElementById("att-class").value;
+      const attDate = document.getElementById("att-date").value;
+      const entries = Array.from(document.querySelectorAll(".att-row")).map(row => {
+        const sid = parseInt(row.dataset.sid, 10);
+        const checked = row.querySelector(`input[name="att-${sid}"]:checked`);
+        return { student_id: sid, status: checked ? checked.value : "Present" };
+      });
+      try {
+        const res = await apiFetch("/api/attendance", { method: "POST", body: JSON.stringify({ class_name: cls, att_date: attDate, records: entries }) });
+        showToast(res.message);
+        loadClassAttendance();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== RESULTS ====================
+    function buildTenResultRows() {
+      const defaults = ["English", "Urdu", "Islamiat", "Physics", "Chemistry", "Biology", "Math", "Computer", "", ""];
+      document.getElementById("res-10-cols").innerHTML = Array.from({ length: 10 }, (_, i) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border grid grid-cols-12 gap-2 text-xs">
+          <input placeholder="Subject..." value="${defaults[i]}" class="res-sub-name col-span-6 px-2 py-1 rounded border bg-white" />
+          <input type="number" placeholder="Total" value="${defaults[i] ? 100 : ""}" class="res-sub-tot col-span-3 px-2 py-1 rounded border bg-white" />
+          <input type="number" placeholder="Obtained" class="res-sub-obt col-span-3 px-2 py-1 rounded border bg-white font-bold text-emerald-800" />
+        </div>`).join("");
+    }
+
+    function clearResultSubjects() {
+      document.querySelectorAll(".res-sub-name").forEach(el => el.value = "");
+      document.querySelectorAll(".res-sub-tot").forEach(el => el.value = "");
+      document.querySelectorAll(".res-sub-obt").forEach(el => el.value = "");
+      const firstSub = document.querySelector(".res-sub-name");
+      const firstTot = document.querySelector(".res-sub-tot");
+      if (firstSub) { firstSub.value = "Physics"; firstSub.focus(); }
+      if (firstTot) firstTot.value = "100";
+      showToast("Cleared for Single-Subject Marks upload!");
+    }
+
+    async function loadResults() {
+      try {
+        const cls = document.getElementById("res-filter-class")?.value || "";
+        const sub = document.getElementById("res-filter-subject")?.value || "";
+        const q = document.getElementById("res-filter-q")?.value || "";
+        const data = await apiFetch(`/api/results?class_name=${encodeURIComponent(cls)}&subject_name=${encodeURIComponent(sub)}&q=${encodeURIComponent(q)}`);
+
+        const canEnter = ["clerk", "super_admin", "principal", "office", "teacher"].includes(CURRENT_USER.role);
+        const canDelete = ["clerk", "super_admin", "principal", "office"].includes(CURRENT_USER.role);
+
+        if (canEnter) {
+          ALL_STUDENTS_CACHE = await apiFetch("/api/students/lookup");
+          const currentVal = document.getElementById("res-student").value;
+          document.getElementById("res-student").innerHTML = ALL_STUDENTS_CACHE.map(s => `<option value="${s.id}">${esc(s.roll_no)} - ${esc(s.full_name)} (${esc(s.class_name)})</option>`).join("");
+          if (currentVal) document.getElementById("res-student").value = currentVal;
+        }
+
+        document.getElementById("results-list").innerHTML = data.results.map(r => {
+          const subBadges = [];
+          for (let i = 1; i <= 10; i++) {
+            if (r[`sub${i}_name`]) {
+              const highlight = sub && r[`sub${i}_name`].toLowerCase().includes(sub.toLowerCase());
+              subBadges.push(`<span class="px-2 py-1 rounded ${highlight ? "bg-amber-100 border border-amber-400 text-amber-950" : "bg-slate-100"} text-[11px] font-semibold">${esc(r[`sub${i}_name`])}: <strong>${r[`sub${i}_obt`]}/${r[`sub${i}_total`]}</strong></span>`);
+            }
+          }
+          return `
+            <div class="p-4 rounded-2xl border space-y-2 text-sm bg-white shadow-sm">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full overflow-hidden border bg-slate-50 shrink-0 flex items-center justify-center">
+                    ${r.photo_url ? `<img src="${esc(r.photo_url)}" class="w-full h-full object-cover"/>` : '<i class="fa-solid fa-user-graduate text-xs text-slate-400"></i>'}
+                  </div>
+                  <div>
+                    <strong>${esc(r.full_name)} (${esc(r.roll_no)})</strong>
+                    <span class="text-xs text-slate-500 ml-2">${esc(r.class_name)} • ${esc(r.exam_title)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${r.grand_obtained}/${r.grand_total} (${r.percentage}% • Grade ${esc(r.grade)})</span>
+                  ${canDelete ? `<button onclick="deleteResult(${r.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs" title="Delete Result"><i class="fa-solid fa-trash"></i></button>` : ""}
+                </div>
+              </div>
+              ${r.selected_sub_name ? `<p class="text-xs text-emerald-800 font-bold bg-emerald-50 px-3 py-1.5 rounded-lg inline-block">Subject-Wise Marks — ${esc(r.selected_sub_name)}: ${r.selected_sub_obt} / ${r.selected_sub_total}</p>` : ""}
+              <div class="flex flex-wrap gap-1.5">${subBadges.join("")}</div>
+              ${canEnter && r.whatsapp_link ? `<a href="${esc(r.whatsapp_link)}" target="_blank" class="inline-block mt-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>Send Result on WhatsApp (Father)</a>` : ""}
+            </div>`;
+        }).join("") || "<p class='text-slate-400 text-sm'>No results found.</p>";
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    function filterResultStudents(q) {
+      const select = document.getElementById("res-student");
+      const filtered = ALL_STUDENTS_CACHE.filter(s => s.roll_no.toLowerCase().includes(q.toLowerCase()) || s.full_name.toLowerCase().includes(q.toLowerCase()));
+      select.innerHTML = filtered.map(s => `<option value="${s.id}">${esc(s.roll_no)} - ${esc(s.full_name)} (${esc(s.class_name)})</option>`).join("");
+    }
+
+    document.getElementById("result-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const names = document.querySelectorAll(".res-sub-name"), tots = document.querySelectorAll(".res-sub-tot"), obts = document.querySelectorAll(".res-sub-obt");
+      const subjects = [];
+      for (let i = 0; i < 10; i++) {
+        if (names[i].value.trim() && obts[i].value !== "") {
+          subjects.push({ name: names[i].value, total: tots[i].value || 100, obtained: obts[i].value });
+        }
+      }
+      if (!subjects.length) {
+        return showToast("Enter at least one subject name and obtained marks.", "error");
+      }
+      try {
+        const res = await apiFetch("/api/results", {
+          method: "POST",
+          body: JSON.stringify({ student_id: document.getElementById("res-student").value, exam_title: document.getElementById("res-exam").value, subjects })
+        });
+        showToast(res.message);
+        loadResults();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function deleteResult(id) {
+      if (!confirm("Delete this result card?")) return;
+      try {
+        const res = await apiFetch(`/api/results/${id}`, { method: "DELETE" });
+        showToast(res.message);
+        loadResults();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== TEST SCHEDULES ====================
+    async function loadTests() {
+      const rows = await apiFetch("/api/tests");
+      ALL_TESTS_CACHE = rows;
+      const canEdit = ["super_admin", "principal", "office", "clerk"].includes(CURRENT_USER.role);
+      document.getElementById("tests-table-body").innerHTML = rows.map(t => `
+        <tr>
+          <td class="px-4 py-3 font-bold">${esc(t.test_date)}</td>
+          <td class="text-xs font-semibold">${esc(t.start_time)} - ${esc(t.end_time)}</td>
+          <td>${esc(t.class_name)}</td>
+          <td class="font-bold text-emerald-800">${esc(t.subject)}</td>
+          <td class="text-xs">${esc(t.syllabus)}</td>
+          <td>${esc(t.room_no)}</td>
+          ${canEdit ? `
+            <td class="px-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="editTest(${t.id})" class="p-1.5 rounded-lg bg-indigo-50 text-indigo-700"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteTest(${t.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700"><i class="fa-solid fa-trash"></i></button>
+            </td>` : ""}
+        </tr>`).join("") || `<tr><td colspan="7" class="p-5 text-center text-slate-400">No tests scheduled.</td></tr>`;
+    }
+
+    function editTest(id) {
+      const t = ALL_TESTS_CACHE.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("tst-id").value = t.id;
+      document.getElementById("tst-class").value = t.class_name;
+      document.getElementById("tst-subject").value = t.subject;
+      document.getElementById("tst-room").value = t.room_no;
+      document.getElementById("tst-date").value = t.test_date;
+      document.getElementById("tst-start").value = t.start_time;
+      document.getElementById("tst-end").value = t.end_time;
+      document.getElementById("tst-syllabus").value = t.syllabus;
+    }
+
+    function resetTestForm() {
+      document.getElementById("test-form").reset();
+      document.getElementById("tst-id").value = "";
+      document.getElementById("tst-room").value = "Room 101";
+    }
+
+    document.getElementById("test-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("tst-id").value;
+      try {
+        const res = await apiFetch(id ? `/api/tests/${id}` : "/api/tests", {
+          method: id ? "PUT" : "POST",
+          body: JSON.stringify({
+            class_name: document.getElementById("tst-class").value,
+            subject: document.getElementById("tst-subject").value,
+            room_no: document.getElementById("tst-room").value,
+            test_date: document.getElementById("tst-date").value,
+            start_time: document.getElementById("tst-start").value,
+            end_time: document.getElementById("tst-end").value,
+            syllabus: document.getElementById("tst-syllabus").value,
+          })
+        });
+        showToast(res.message);
+        resetTestForm();
+        loadTests();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function deleteTest(id) {
+      if (!confirm("Delete this test schedule?")) return;
+      try {
+        const res = await apiFetch(`/api/tests/${id}`, { method: "DELETE" });
+        showToast(res.message);
+        loadTests();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== UPCOMING EVENTS ====================
+    async function loadEvents() {
+      const rows = await apiFetch("/api/events");
+      ALL_EVENTS_CACHE = rows;
+      const canEdit = ["super_admin", "principal", "office", "clerk"].includes(CURRENT_USER.role);
+      document.getElementById("events-grid").innerHTML = rows.map(e => `
+        <div class="p-4 rounded-2xl bg-white border shadow-sm flex justify-between items-start gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold">${esc(e.event_date)} • ${esc(e.event_time)}</span>
+            <h4 class="font-bold text-slate-900 mt-2">${esc(e.title)}</h4>
+            <p class="text-xs text-slate-500 font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${esc(e.venue)}</p>
+            <p class="text-xs text-slate-600 mt-1">${esc(e.description)}</p>
+          </div>
+          ${canEdit ? `
+            <div class="flex gap-1 shrink-0">
+              <button onclick="editEvent(${e.id})" class="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteEvent(${e.id})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>` : ""}
+        </div>`).join("") || `<p class="text-slate-400 text-sm">No upcoming events.</p>`;
+    }
+
+    function editEvent(id) {
+      const ev = ALL_EVENTS_CACHE.find(x => x.id === id);
+      if (!ev) return;
+      document.getElementById("ev-id").value = ev.id;
+      document.getElementById("ev-title").value = ev.title;
+      document.getElementById("ev-date").value = ev.event_date;
+      document.getElementById("ev-time").value = ev.event_time;
+      document.getElementById("ev-venue").value = ev.venue;
+      document.getElementById("ev-desc").value = ev.description;
+    }
+
+    function resetEventForm() {
+      document.getElementById("event-form").reset();
+      document.getElementById("ev-id").value = "";
+      document.getElementById("ev-time").value = "10:00 AM";
+      document.getElementById("ev-venue").value = "Main Hall";
+    }
+
+    document.getElementById("event-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("ev-id").value;
+      try {
+        const res = await apiFetch(id ? `/api/events/${id}` : "/api/events", {
+          method: id ? "PUT" : "POST",
+          body: JSON.stringify({
+            title: document.getElementById("ev-title").value,
+            event_date: document.getElementById("ev-date").value,
+            event_time: document.getElementById("ev-time").value,
+            venue: document.getElementById("ev-venue").value,
+            description: document.getElementById("ev-desc").value,
+          })
+        });
+        showToast(res.message);
+        resetEventForm();
+        loadEvents();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function deleteEvent(id) {
+      if (!confirm("Delete this event?")) return;
+      try {
+        const res = await apiFetch(`/api/events/${id}`, { method: "DELETE" });
+        showToast(res.message);
+        loadEvents();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== SETTINGS & SECURITY ====================
+    async function loadSettings() {
+      try {
+        const s = await apiFetch("/api/settings");
+        document.getElementById("set-college").value = s.college_name || "";
+        document.getElementById("set-location").value = s.campus_location || "";
+        document.getElementById("set-place").value = s.campus_place || "";
+        document.getElementById("set-phone").value = s.contact_phone || "";
+        document.getElementById("set-bank-name").value = s.bank_name || "";
+        document.getElementById("set-bank-no").value = s.bank_account_no || "";
+        document.getElementById("set-logo-url").value = s.college_logo_url || "";
+        previewDirectUrl(s.college_logo_url || "", "set-logo-preview", null);
+        document.getElementById("set-session").value = s.current_session || "";
+        document.getElementById("set-gemini").value = s.gemini_api_key || "";
+        document.getElementById("set-wa-url").value = s.whatsapp_api_url || "";
+        document.getElementById("set-wa-token").value = s.whatsapp_api_token || "";
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          college_name: document.getElementById("set-college").value,
+          campus_location: document.getElementById("set-location").value,
+          campus_place: document.getElementById("set-place").value,
+          contact_phone: document.getElementById("set-phone").value,
+          bank_name: document.getElementById("set-bank-name").value,
+          bank_account_no: document.getElementById("set-bank-no").value,
+          college_logo_url: document.getElementById("set-logo-url").value,
+          current_session: document.getElementById("set-session").value,
+          gemini_api_key: document.getElementById("set-gemini").value,
+          whatsapp_api_url: document.getElementById("set-wa-url").value,
+          whatsapp_api_token: document.getElementById("set-wa-token").value,
+        };
+        const res = await apiFetch("/api/settings", { method: "PUT", body: JSON.stringify(payload) });
+        applyBranding(payload);
+        showToast(res.message);
+        loadSettings();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    async function loadSecurity() {
+      try {
+        const data = await apiFetch("/api/security");
+        CURRENT_SECURITY = data.policy;
+        document.getElementById("sec-teacher-lock").checked = !!data.policy.teacher_lock_attendance;
+        document.getElementById("sec-collector-fees").checked = !!data.policy.collector_fees_only;
+        document.getElementById("sec-clerk-restrict").checked = !!data.policy.clerk_restrict_students;
+        document.getElementById("sec-student-ro").checked = !!data.policy.student_read_only;
+        SEC_USERS_CACHE = data.users || [];
+        renderSecurityUsers();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    document.getElementById("security-policy-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/security", {
+          method: "PUT",
+          body: JSON.stringify({
+            teacher_lock_attendance: document.getElementById("sec-teacher-lock").checked,
+            collector_fees_only: document.getElementById("sec-collector-fees").checked,
+            clerk_restrict_students: document.getElementById("sec-clerk-restrict").checked,
+            student_read_only: document.getElementById("sec-student-ro").checked
+          })
+        });
+        CURRENT_SECURITY = res.policy;
+        applyRolePermissions();
+        showToast(res.message);
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("sec-reset-username-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/security/reset-by-username", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("sec-reset-uname").value,
+            new_password: document.getElementById("sec-reset-upass").value
+          })
+        });
+        showToast(res.message);
+        e.target.reset();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("sec-create-user-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/security/users", {
+          method: "POST",
+          body: JSON.stringify({
+            role: document.getElementById("sec-new-role").value,
+            username: document.getElementById("sec-new-username").value,
+            password: document.getElementById("sec-new-pass").value
+          })
+        });
+        showToast(res.message);
+        e.target.reset();
+        loadSecurity();
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    function renderSecurityUsers() {
+      const q = (document.getElementById("sec-user-filter")?.value || "").trim().toLowerCase();
+      const filtered = SEC_USERS_CACHE.filter(u =>
+        !q || (u.username || "").toLowerCase().includes(q) || (u.role_label || u.role || "").toLowerCase().includes(q)
+      );
+      document.getElementById("sec-users-tbody").innerHTML = filtered.map(u => `
+        <tr>
+          <td class="px-4 py-2.5"><span class="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-900 font-extrabold uppercase text-[10px]">${esc(u.role_label || u.role)}</span></td>
+          <td class="font-mono font-bold text-slate-800">${esc(u.username)}</td>
+          <td><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${u.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">${u.is_active ? "ACTIVE" : "SUSPENDED"}</span></td>
+          <td class="px-4 text-right space-x-1 whitespace-nowrap">
+            <button onclick="resetUserPassword(${u.id}, '${esc(u.username)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold"><i class="fa-solid fa-key mr-1"></i>Reset Pass</button>
+            <button onclick="toggleUserActive(${u.id}, ${u.is_active ? 0 : 1})" class="px-2.5 py-1 rounded-lg ${u.is_active ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"} border font-bold">
+              ${u.is_active ? "Suspend" : "Activate"}
+            </button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="4" class="p-4 text-center text-slate-400">No matching role accounts.</td></tr>`;
+    }
+
+    async function resetUserPassword(uid, uname) {
+      const newPass = prompt(`Enter new password for "${uname}":`);
+      if (!newPass || !newPass.trim()) return;
+      try {
+        const res = await apiFetch(`/api/security/users/${uid}`, {
+          method: "PUT",
+          body: JSON.stringify({ new_password: newPass.trim() })
+        });
+        showToast(res.message);
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    async function toggleUserActive(uid, activeVal) {
+      try {
+        const res = await apiFetch(`/api/security/users/${uid}`, {
+          method: "PUT",
+          body: JSON.stringify({ is_active: !!activeVal })
+        });
+        showToast(res.message);
+        loadSecurity();
+      } catch (err) { showToast(err.message, "error"); }
+    }
+
+    // ==================== UNIVERSAL AI CHATBOT ====================
+    function toggleChat() {
+      const win = document.getElementById("chat-window");
+      if (!win) return;
+      const isHidden = win.classList.contains("hidden") || win.style.display === "none";
+      if (isHidden) {
+        win.classList.remove("hidden");
+        win.style.display = "block";
+        setTimeout(() => document.getElementById("chat-input").focus(), 50);
+      } else {
+        win.classList.add("hidden");
+        win.style.display = "none";
+      }
+    }
+
+    function quickChat(text) {
+      const win = document.getElementById("chat-window");
+      if (win && (win.classList.contains("hidden") || win.style.display === "none")) {
+        toggleChat();
+      }
+      sendChatMessage(text);
+    }
+
+    async function sendChatMessage(msg) {
+      if (!msg.trim()) return;
+      const box = document.getElementById("chat-messages");
+      box.innerHTML += `<div class="ml-auto max-w-[85%] bg-emerald-900 text-white p-2.5 rounded-2xl rounded-tr-none text-right shadow-sm">${esc(msg)}</div>`;
+      box.scrollTop = box.scrollHeight;
+      try {
+        const res = await apiFetch("/api/chatbot", { method: "POST", body: JSON.stringify({ message: msg }) });
+        box.innerHTML += `<div class="mr-auto max-w-[92%] bg-white p-3 rounded-2xl rounded-tl-none border text-slate-800 shadow-sm leading-relaxed">${esc(res.reply).replace(/\n/g, "<br/>")}</div>`;
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {
+        box.innerHTML += `<div class="mr-auto bg-rose-50 border border-rose-200 p-2.5 rounded-2xl text-rose-700">${esc(err.message)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      const msg = inp.value;
+      inp.value = "";
+      sendChatMessage(msg);
+    });
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast("Voice Recognition requires Google Chrome or Edge.", "error");
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("chat-input").value = transcript;
+        sendChatMessage(transcript);
+      };
+      rec.start();
+    }
+
+    // ==================== BOOT ====================
+    (async function boot() {
+      try {
+        const brand = await apiFetch("/api/branding");
+        applyBranding(brand);
+      } catch {}
+      if (AUTH_TOKEN) {
+        try {
+          const me = await apiFetch("/api/auth/me");
+          enterApp(me.user, me.college, me.security);
+        } catch { logout(); }
+      }
+    })();
+  </script>
+</body>
+</html>
