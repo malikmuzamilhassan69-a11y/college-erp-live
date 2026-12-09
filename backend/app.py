@@ -16,7 +16,10 @@ DB_PATH = os.path.join(PROJECT_ROOT, "database", "college_erp.db")
 FRONTEND_DIR = os.path.join(PROJECT_ROOT, "frontend")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR)
-app.config["SECRET_KEY"] = os.environ.get("ERP_SECRET_KEY")
+app.config["SECRET_KEY"] = os.environ.get(
+    "ERP_SECRET_KEY",
+    "College-ERP-Development-Secret-Key-2026-Change-Before-Deployment"
+)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 serializer = URLSafeTimedSerializer(app.config["SECRET_KEY"])
@@ -2175,7 +2178,8 @@ def api_chatbot():
     })
 
 
+init_db_and_seed()
+
 if __name__ == "__main__":
-    init_db_and_seed()
     print("College ERP Server Running at http://127.0.0.1:5000")
     app.run(host="0.0.0.0", port=5000, debug=True)
