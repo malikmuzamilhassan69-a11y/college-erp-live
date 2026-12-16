@@ -12,7 +12,14 @@ from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, ".."))
-DB_PATH = os.path.join(PROJECT_ROOT, "database", "college_erp.db")
+if os.environ.get("VERCEL"):
+    import shutil
+    _local_db = os.path.join(PROJECT_ROOT, "database", "college_erp.db")
+    DB_PATH = "/tmp/college_erp.db"
+    if not os.path.exists(DB_PATH) and os.path.exists(_local_db):
+        shutil.copy2(_local_db, DB_PATH)
+else:
+    DB_PATH = os.path.join(PROJECT_ROOT, "database", "college_erp.db")
 FRONTEND_DIR = os.path.join(PROJECT_ROOT, "frontend")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR)
